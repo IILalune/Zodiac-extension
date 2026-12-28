@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" role="img" aria-labelledby="title">
+  <title id="title">A crescent moon and two constellations in a cloudy night sky</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#15121f"/><stop offset="1" stop-color="#282036"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#e5bd7a" stop-opacity=".16"/><stop offset="1" stop-color="#e5bd7a" stop-opacity="0"/></radialGradient>
+    <mask id="crescent"><rect width="1200" height="220" fill="white"/><circle cx="646" cy="76" r="39" fill="black"/></mask>
+  </defs>
+  <rect width="1200" height="220" rx="18" fill="url(#sky)"/>
+  <circle cx="600" cy="110" r="100" fill="url(#glow)"/>
+  <circle cx="600" cy="110" r="43" fill="#e8c17e" mask="url(#crescent)"/>
+  <g fill="none" stroke="#c4adef" stroke-width="1.4" opacity=".55">
+    <path d="M318 46 382 66 432 98 363 146 493 131 M382 66 408 36"/>
+    <path d="M702 114 753 48 796 93 854 129 923 83 982 67 M796 93 783 160"/>
+  </g>
+  <g fill="#cdb8f4">
+    <circle cx="318" cy="46" r="3"/><circle cx="382" cy="66" r="4"/><circle cx="408" cy="36" r="2.5"/>
+    <circle cx="363" cy="146" r="3.5"/><circle cx="493" cy="131" r="3"/>
+    <circle cx="702" cy="114" r="3"/><circle cx="753" cy="48" r="4"/><circle cx="796" cy="93" r="5"/>
+    <circle cx="783" cy="160" r="3"/><circle cx="923" cy="83" r="3.5"/><circle cx="982" cy="67" r="3"/>
+  </g>
+  <path fill="#ffda93" d="M432 86l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM854 119l2.5 7.5 7.5 2.5-7.5 2.5-2.5 7.5-2.5-7.5-7.5-2.5 7.5-2.5z"/>
+  <g fill="#e8c17e" opacity=".64">
+    <circle cx="100" cy="62" r="1.5"/><circle cx="223" cy="133" r="1.7"/>
+    <circle cx="1112" cy="151" r="1.5"/>
+    <path d="M184 68h2v12h-2zM179 73h12v2h-12zM1018 121h2v10h-2zM1014 125h10v2h-10z"/>
+  </g>
+  <g fill="#a598b9" opacity=".13">
+    <ellipse cx="139" cy="173" rx="112" ry="18"/><ellipse cx="114" cy="165" rx="39" ry="26"/><ellipse cx="165" cy="159" rx="43" ry="32"/>
+    <ellipse cx="1046" cy="176" rx="116" ry="18"/><ellipse cx="1014" cy="165" rx="42" ry="28"/><ellipse cx="1072" cy="162" rx="47" ry="32"/>
+  </g>
+</svg>

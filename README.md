@@ -1,12 +1,22 @@
-<img src="./src/media/zodiac.png" width="72" alt="Zodiac">
+<p align="center">
+  <img src="./docs/images/zodiac-night.svg" width="100%" alt="A crescent moon between two constellations">
+</p>
 
-# Zodiac
+<p align="center">
+  <img src="./src/media/zodiac.png" width="112" alt="">
+</p>
 
-<sub>A LaLune Dorée product</sub>
+<h1 align="center">Zodiac</h1>
 
-**Zodiac is a VS Code extension inspired by Obsidian. It takes the idea behind Obsidian’s graph view and applies it to your code, too.**
+<p align="center"><sub>A LaLune Dorée product</sub></p>
 
-[Download Zodiac 2.2.7](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.7.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
+<p align="center">Inspired by Obsidian. Link your notes and your code in VS Code.</p>
+
+<p align="center">
+  <strong><a href="https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.7.vsix">Download Zodiac 2.2.7</a></strong> ·
+  <a href="./manual.md">Manual</a> ·
+  <a href="#supported-languages">Supported languages</a>
+</p>
 
 ## Why VS Code?
 
@@ -55,9 +65,15 @@ Now `code.cpp` connects to both `Overview.md` and `code.h`. Try it in the [sampl
 
 ## Reading someone else’s code
 
-Say you’re looking at `Circle.h`. What does it inherit from? Does anything inherit from it? Where was `area()` originally defined?
+Say you’re looking at `PlainBox.h`. What does it inherit from? Does anything inherit from it? Where was `getItem()` originally defined?
 
-Hover over the file in the graph. Click **↥** beside a method to jump to the matching parent method. For the whole hierarchy, click **Open graph** beside **Family tree**.
+Hover over the file in the graph. Click **↥** beside a method to jump to the matching parent method.
+
+<p align="center">
+  <img src="./docs/images/plainbox.png" width="660" alt="PlainBox.h in light mode, showing its methods, its parent BoxInterface and its children MagicBox and ToyBox">
+</p>
+
+For the whole hierarchy, click **Open graph** beside **Family tree**. Here’s what that looks like for `Circle` in the sample project.
 
 ![Circle inherits from Shape, with Disk, Badge and Medal below it](./docs/images/inheritance.png)
 
