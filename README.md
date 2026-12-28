@@ -2,6 +2,8 @@
 
 # Zodiac
 
+<sub>A LaLune Dorée product</sub>
+
 **Zodiac is a VS Code extension inspired by Obsidian. It takes the idea behind Obsidian’s graph view and applies it to your code, too.**
 
 [Download Zodiac 2.2.7](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.7.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
@@ -107,5 +109,3 @@ The extension source is in [src](./src). The build writes `zodiac-2.2.7.vsix` at
 [MIT](./LICENSE) covers the code. The LaLune Dorée name and artwork are [reserved separately](./BRANDING.md). See [third-party notices](./NOTICE.txt) for bundled libraries.
 
 Zodiac is an independent project, unaffiliated with Obsidian or Microsoft.
-
-*A LaLune Dorée product*

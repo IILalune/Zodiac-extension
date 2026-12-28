@@ -1,6 +1,6 @@
 # Name and artwork
 
-Copyright © 2026 LaLune Dorée. All rights reserved.
+Copyright © 2026 Paul Hoang (LaLune Dorée). All rights reserved.
 
 The MIT license in this repository covers the Zodiac source code. The LaLune Dorée name and branding, Zodiac icon, constellation artwork and original screenshots are reserved. This includes the files in `docs/images/`, `src/media/zodiac.png`, `src/media/zodiac.svg` and the corresponding artwork embedded in the interface.
 
