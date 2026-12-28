@@ -6,14 +6,14 @@
 
 Zodiac is an independent VS Code extension inspired by Obsidian. It recreates familiar parts of the linked-note and graph experience for people who write and code in the same workspace. It is unaffiliated with Obsidian.
 
-Zodiac connects notes, source files and attachments in the folder you open in VS Code. Markdown opens in Zodiac Live Preview by default. TXT opens in VS Code’s standard text editor. The graph can stay open beside your file.
+Zodiac connects notes, source files and attachments in the folder you open in VS Code. Markdown opens in Zodiac Live Preview by default. TXT opens in VS Code’s standard text editor. The graph has its own editor tab.
 
 ## Install or update
 
 Zodiac is the new name for Code Orbit. The existing extension ID, settings keys, keyboard shortcuts and command IDs are preserved, so you can install this version over Code Orbit.
 
 1. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux.
-2. Run **Extensions: Install from VSIX…** and choose `zodiac-2.2.5.vsix`. Reload VS Code if prompted.
+2. Run **Extensions: Install from VSIX…** and choose `zodiac-2.2.6.vsix`. Reload VS Code if prompted.
 3. Choose **File → Open Folder** and open your notes or project folder. Close and reopen tabs left over from an earlier version.
 4. Run **Zodiac: Open Manual** for everyday examples and controls or **Zodiac: Open Reference** for this guide.
 
@@ -198,13 +198,13 @@ The scanner does not reproduce compiler or package-manager behavior. Custom alia
 
 ## Graph and editor
 
-The graph opens beside the current editor. Local mode follows the active file. Both modes use the same physics and momentum. Drag or throw any node, including the selected file. Drag the empty canvas to pan. Choose **Fit** to center the local view again. Set **Zodiac › Follow Editor** off to keep the same focus. All files stays global. Use the sliders icon to select **LaLune Dorée** (midnight and gold, default), **LaLune Dorée Light** (cream and bronze), **VS Code**, **Gold** or **Ocean**. The choice is saved in your VS Code user settings.
+The graph opens in the active editor group. Run the command again to reuse its tab. Local mode follows the active file. Both modes use the same physics and momentum. Drag or throw any node, including the selected file. Drag the empty canvas to pan. Choose **Fit** to center the local view again. Set **Zodiac › Follow Editor** off to keep the same focus. All files stays global. Use the sliders icon to select **LaLune Dorée** (midnight and gold, default), **LaLune Dorée Light** (cream and bronze), **VS Code**, **Gold** or **Ocean**. The choice is saved in your VS Code user settings.
 
 ## Explore
 
 Run **Zodiac: Open Graph** or press Cmd+K then Cmd+G on Mac (Ctrl+K then Ctrl+G elsewhere). With an indexed file active, you start in its local graph. Choose **All files** for the workspace.
 
-- Drag nodes to rearrange the network, drag empty space to pan and scroll to zoom. Hover for names. Click a file to open it in the neighboring editor. Shift-click to inspect links without opening it. Local view recenters on the selected file.
+- Drag nodes to rearrange the network, drag empty space to pan and scroll to zoom. Hover for names. Click a file to open it in the same editor group. Shift-click to inspect links without opening it. Local view recenters on the selected file.
 - Press **F** or use the sliders icon to search by path or property (for example, `reviewed:false`). Toggle tags, unresolved links, attachments, isolated nodes, arrows, labels or file colors. Use depth and direction in local mode. Escape closes the panel.
 - Shift-click a file for incoming, outgoing and distinct file counts. The direct count uses the union of incoming and outgoing file neighbors in the filtered workspace before local depth and direction crop the view. Two links to one file, even in opposite directions, count once. A tag or unresolved target does not enlarge a file. Changing filters can change the counts.
 - **Display → Emphasize Markdown hubs** is on by default. In a calendar, 2026 links to 12 months and reaches 365 days through them. The year gets a larger circle than any month. The rule uses links in either direction and works with any filenames. It changes visual size without adding links or changing direct counts. Shift-click a boosted note for its two-link reach.

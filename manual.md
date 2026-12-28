@@ -40,7 +40,7 @@ A link points to one file. A tag groups notes by topic. Add `#calendar` to other
 
 ## Explore
 
-Run **Zodiac: Open Graph**. The graph opens beside your note. Choose **All files** to see the whole folder.
+Run **Zodiac: Open Graph**. The graph opens in a tab in the same editor group. Run the command again to return to it. Choose **All files** to see the whole folder.
 
 - **Hover** to highlight connections. **Click** to open a file.
 - **Shift-click** to inspect incoming and outgoing links.

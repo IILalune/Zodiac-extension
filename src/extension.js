@@ -78,20 +78,20 @@ exports.activate = (context) => {
     timer,
     revision = 0,
     focus;
-  let fileColumn;
+  let pendingFollow;
   const theme = () =>
     ws.getConfiguration("codeOrbit").get("graphTheme", "LaLune Dorée");
   function follow() {
-    const uri = active();
+    const uri = w.tabGroups.activeTabGroup.activeTab?.input?.uri;
     if (
       !graph ||
       !uri ||
-      graph.viewColumn === w.tabGroups.activeTabGroup.viewColumn
+      !ws.getConfiguration("codeOrbit").get("followEditor", true)
     )
       return;
-    fileColumn = w.tabGroups.activeTabGroup.viewColumn;
-    if (ws.getConfiguration("codeOrbit").get("followEditor", true))
-      graph.webview.postMessage({ follow: name(uri) });
+    // The graph can now be hidden behind the file it follows.
+    if (!graph.visible) pendingFollow = name(uri);
+    else graph.webview.postMessage({ follow: name(uri) });
   }
   sub(
     w.tabGroups.onDidChangeTabs(follow),
@@ -692,8 +692,7 @@ exports.activate = (context) => {
     );
   async function show(uri = active()) {
     focus = uri ? name(uri) : null;
-    if (!graph || graph.viewColumn !== w.tabGroups.activeTabGroup.viewColumn)
-      fileColumn = w.tabGroups.activeTabGroup.viewColumn;
+    pendingFollow = undefined;
     if (graph) {
       graph.reveal(graph.viewColumn);
       update(await load());
@@ -702,10 +701,22 @@ exports.activate = (context) => {
     const p = (graph = w.createWebviewPanel(
       "codeOrbit",
       "Zodiac",
-      v.ViewColumn.Beside,
+      v.ViewColumn.Active,
       { retainContextWhenHidden: true },
     ));
-    p.iconPath = Uri.joinPath(context.extensionUri, "src", "media", "zodiac.png");
+    p.iconPath = Uri.joinPath(
+      context.extensionUri,
+      "src",
+      "media",
+      "zodiac.png",
+    );
+    p.onDidChangeViewState(() => {
+      if (p.visible && pendingFollow) {
+        if (ws.getConfiguration("codeOrbit").get("followEditor", true))
+          p.webview.postMessage({ follow: pendingFollow });
+        pendingFollow = undefined;
+      }
+    });
     p.onDidDispose(() => (graph = undefined));
     p.webview.onDidReceiveMessage(async (m) => {
       if (m.outline) {
@@ -762,8 +773,7 @@ exports.activate = (context) => {
         const f = (await load()).by.get(m.jump);
         if (!f || f.asset) return;
         const editor = await w.showTextDocument(f.uri, {
-          viewColumn:
-            fileColumn === p.viewColumn ? v.ViewColumn.Beside : fileColumn,
+          viewColumn: p.viewColumn ?? v.ViewColumn.Active,
           preview: false,
         });
         const line = Math.max(
@@ -801,11 +811,7 @@ exports.activate = (context) => {
           .getConfiguration("codeOrbit")
           .update("graphTheme", m.theme, v.ConfigurationTarget.Global);
       if (m.open)
-        return open(
-          m.open,
-          undefined,
-          fileColumn === p.viewColumn ? v.ViewColumn.Beside : fileColumn,
-        );
+        return open(m.open, undefined, p.viewColumn ?? v.ViewColumn.Active);
       if (m.create) return note(m.create);
       if (m.refresh) {
         cache.clear();

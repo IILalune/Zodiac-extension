@@ -4,7 +4,7 @@
 
 **Zodiac is a VS Code extension inspired by Obsidian. It takes the idea behind Obsidian’s graph view and applies it to your code, too.**
 
-[Download Zodiac 2.2.5](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.5.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
+[Download Zodiac 2.2.6](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.6.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
 
 ## Why VS Code?
 
@@ -30,7 +30,7 @@ And when you highlight the connections, they look a bit like constellations. Hen
 
 1. Download the VSIX above. You’ll need VS Code 1.85 or newer.
 2. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux. Run **Extensions: Install from VSIX…** and select the file.
-3. Open your project folder or Obsidian vault. Run **Zodiac: Open Graph**.
+3. Open your project folder or Obsidian vault. Run **Zodiac: Open Graph** to open the graph in a tab alongside your file tabs.
 
 Already have a vault? Open the folder itself. There’s nothing to import. Both apps use the same Markdown files, so save your changes before editing the same note in the other app. Zodiac reads [some of your vault settings](./reference.md#working-alongside-obsidian). Obsidian community plugins still run in Obsidian.
 
@@ -100,7 +100,7 @@ npm test
 npm run pack
 ```
 
-The extension source is in [src](./src). The build writes `zodiac-2.2.5.vsix` at the repository root. The extension ID is still `local-workbench.code-orbit` so you can upgrade from Code Orbit.
+The extension source is in [src](./src). The build writes `zodiac-2.2.6.vsix` at the repository root. The extension ID is still `local-workbench.code-orbit` so you can upgrade from Code Orbit.
 
 ## License
 

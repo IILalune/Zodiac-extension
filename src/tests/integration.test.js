@@ -91,11 +91,26 @@ exports.run = async () => {
   );
   console.log("Hidden file exclusions verified");
   console.log("Mixed workspace indexed");
+  const groups = v.window.tabGroups.all.length;
+  const column = v.window.tabGroups.activeTabGroup.viewColumn;
+  const graphTabs = () =>
+    v.window.tabGroups.all.flatMap((g) =>
+      g.tabs.filter((t) =>
+        t.input?.viewType?.includes("mainThreadWebview-codeOrbit"),
+      ),
+    );
   await run("codeOrbit.open", uri);
   await wait(900);
   console.log("Graph", tab()?.viewType);
   assert(tab()?.viewType.includes("codeOrbit"));
-  assert(v.window.tabGroups.all.length >= 2);
+  assert.equal(v.window.tabGroups.all.length, groups);
+  assert.equal(v.window.tabGroups.activeTabGroup.viewColumn, column);
+  assert.equal(graphTabs().length, 1);
+  assert(
+    v.window.tabGroups.activeTabGroup.tabs.some(
+      (t) => t.input?.uri?.toString() === uri.toString(),
+    ),
+  );
   await run(
     "vscode.open",
     v.Uri.joinPath(v.workspace.workspaceFolders[0].uri, "Design.md"),
@@ -103,11 +118,13 @@ exports.run = async () => {
   );
   await wait(700);
   assert.equal(tab().viewType, "codeOrbit.live");
-  assert(
-    v.window.tabGroups.all.some((g) =>
-      g.activeTab?.input?.viewType?.includes("mainThreadWebview-codeOrbit"),
-    ),
-  );
+  assert.equal(graphTabs().length, 1);
+  await run("codeOrbit.open");
+  await wait(500);
+  assert.equal(v.window.tabGroups.all.length, groups);
+  assert.equal(graphTabs().length, 1);
+  assert(graphTabs()[0].isActive);
+  console.log("Single graph tab reused in original group");
   const txt = v.Uri.joinPath(
     v.workspace.workspaceFolders[0].uri,
     "Example.txt",
