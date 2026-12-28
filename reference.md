@@ -13,7 +13,7 @@ Zodiac connects notes, source files and attachments in the folder you open in VS
 Zodiac is the new name for Code Orbit. The existing extension ID, settings keys, keyboard shortcuts and command IDs are preserved, so you can install this version over Code Orbit.
 
 1. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux.
-2. Run **Extensions: Install from VSIX…** and choose `zodiac-2.2.6.vsix`. Reload VS Code if prompted.
+2. Run **Extensions: Install from VSIX…** and choose `zodiac-2.2.7.vsix`. Reload VS Code if prompted.
 3. Choose **File → Open Folder** and open your notes or project folder. Close and reopen tabs left over from an earlier version.
 4. Run **Zodiac: Open Manual** for everyday examples and controls or **Zodiac: Open Reference** for this guide.
 

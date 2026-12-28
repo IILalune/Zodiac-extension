@@ -2,7 +2,7 @@
   "name": "code-orbit",
   "displayName": "Zodiac",
   "publisher": "local-workbench",
-  "version": "2.2.6",
+  "version": "2.2.7",
   "description": "Explore Obsidian vaults, Markdown notes and code dependencies in one interactive graph. A LaLune Dorée product.",
   "engines": {
     "vscode": "^1.85.0"
@@ -191,7 +191,7 @@
   "scripts": {
     "build": "esbuild src/extension.js --bundle --platform=node --external:vscode --outfile=dist/main.js && esbuild src/view.js --bundle --minify --outfile=dist/view.js && esbuild src/reader.js --bundle --minify --outfile=dist/reader.js && cp src/reader.html src/view.html dist/",
     "test": "node src/tests/graph.test.js && node src/tests/dependencies.test.js && node src/tests/outlines.test.js && node src/tests/vault.test.js && node src/tests/family.test.js",
-    "pack": "npm run build && vsce package --no-dependencies --githubBranch Projects --out zodiac-2.2.6.vsix",
+    "pack": "npm run build && vsce package --no-dependencies --githubBranch Projects --out zodiac-2.2.7.vsix",
     "test:ui": "npm run build && node src/tests/live.test.js && node src/tests/hover.test.js && node src/tests/vault-ui.test.js && node src/tests/ui.test.js && node src/tests/throw.test.js",
     "test:vscode": "npm run pack && bash src/tools/verify.sh"
   },

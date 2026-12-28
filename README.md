@@ -4,7 +4,7 @@
 
 **Zodiac is a VS Code extension inspired by Obsidian. It takes the idea behind Obsidian’s graph view and applies it to your code, too.**
 
-[Download Zodiac 2.2.6](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.6.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
+[Download Zodiac 2.2.7](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.7.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
 
 ## Why VS Code?
 
@@ -100,7 +100,7 @@ npm test
 npm run pack
 ```
 
-The extension source is in [src](./src). The build writes `zodiac-2.2.6.vsix` at the repository root. The extension ID is still `local-workbench.code-orbit` so you can upgrade from Code Orbit.
+The extension source is in [src](./src). The build writes `zodiac-2.2.7.vsix` at the repository root. The extension ID is still `local-workbench.code-orbit` so you can upgrade from Code Orbit.
 
 ## License
 
