@@ -8,7 +8,7 @@ const { chromium } = require("playwright-core"),
     for (const local of [false, true]) {
       const script = fs.readFileSync("dist/view.js", "utf8");
       const html = fs
-        .readFileSync("view.html", "utf8")
+        .readFileSync("src/view.html", "utf8")
         .replaceAll("NONCE", "abcd1234567890")
         .replace(
           'src="VIEW_JS">',

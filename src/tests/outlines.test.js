@@ -1,4 +1,4 @@
-const { outlines } = require("./outlines");
+const { outlines } = require("../outlines");
 const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const files = fs

@@ -1,4 +1,4 @@
-const { model, front, render } = require("./model"),
+const { model, front, render } = require("../model"),
   assert = require("node:assert/strict"),
   fs = require("fs");
 const run = (body, ...headers) =>
@@ -29,9 +29,9 @@ assert.equal(
 assert.equal(run("#include <vector>").edges.length, 0);
 const demo = model(
   fs
-    .readdirSync("demo")
+    .readdirSync("examples/Notebook")
     .filter((id) => !id.startsWith("."))
-    .map((id) => ({ id, body: fs.readFileSync("demo/" + id, "utf8") })),
+    .map((id) => ({ id, body: fs.readFileSync("examples/Notebook/" + id, "utf8") })),
 );
 for (const [a, b] of [
   ["Overview.md", "Design.md"],

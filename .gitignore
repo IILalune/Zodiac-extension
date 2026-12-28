@@ -4,7 +4,7 @@ dist/
 *.vsix
 !downloads/*.vsix
 /*.png
-/media/size-check.png
+/src/media/size-check.png
 /.*-test.html
 /.test.html
 /.hover.html

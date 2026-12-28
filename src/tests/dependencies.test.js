@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
-const { model } = require("./model");
-const { asset, pattern } = require("./dependencies");
+const { model } = require("../model");
+const { asset, pattern } = require("../dependencies");
 const failures = [];
 let count = 0;
 function check(id, body, targets, others = {}) {

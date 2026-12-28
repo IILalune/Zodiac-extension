@@ -705,7 +705,7 @@ exports.activate = (context) => {
       v.ViewColumn.Beside,
       { retainContextWhenHidden: true },
     ));
-    p.iconPath = Uri.joinPath(context.extensionUri, "media", "zodiac.png");
+    p.iconPath = Uri.joinPath(context.extensionUri, "src", "media", "zodiac.png");
     p.onDidDispose(() => (graph = undefined));
     p.webview.onDidReceiveMessage(async (m) => {
       if (m.outline) {

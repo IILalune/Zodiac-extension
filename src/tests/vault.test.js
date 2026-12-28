@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
-const { model } = require("./model");
-const { annotations, hidden } = require("./annotations");
+const { model } = require("../model");
+const { annotations, hidden } = require("../annotations");
 const files = [
   {
     id: "notes/Index.md",

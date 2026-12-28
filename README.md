@@ -1,53 +1,67 @@
-<p align="center">
-  <img src="./media/zodiac.png" width="88" alt="Zodiac pixel constellation">
-</p>
+<img src="./src/media/zodiac.png" width="72" alt="Zodiac">
 
-<h1 align="center">Zodiac</h1>
-<p align="center">Linked Markdown notes and code dependency graphs in VS Code.<br>
-<em>A LaLune Dorée product</em></p>
+# Zodiac
 
-<p align="center">
-  <a href="https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.4.vsix"><strong>Download Zodiac 2.2.4</strong></a> ·
-  <a href="https://github.com/IILalune/Zodiac-extension/blob/Projects/manual.md">Manual</a> ·
-  <a href="#supported-languages">Languages</a> ·
-  <a href="https://github.com/IILalune/Zodiac-extension/blob/Projects/reference.md">Full reference</a>
-</p>
+**Zodiac is a VS Code extension inspired by Obsidian. It takes the idea behind Obsidian’s graph view and applies it to your code, too.**
 
-Open a folder and follow the connections between your notes, source files and local resources. Start with a design note, jump to the header it mentions, then see which classes inherit from it. Zodiac reads the files in your workspace without a separate database or account.
+[Download Zodiac 2.2.5](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.5.vsix) · [Manual](./manual.md) · [Supported languages](#supported-languages)
 
-![A highlighted year note connects to twelve months and 365 daily notes.](./docs/images/calendar.png)
+## Why VS Code?
 
-*Hover over the year to see two levels of links. Arrows lead to the months. Finer lines reach the daily notes.*
+You know how you can link two notes in Obsidian with `[[Design]]` and see them connected in the graph?
 
-## Install
+What if you could do the same with your code?
 
-1. [Download the VSIX](https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.4.vsix). You need VS Code 1.85 or newer.
-2. Open the Command Palette with **Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows and Linux. Run **Extensions: Install from VSIX…** and select the download.
-3. Choose **File → Open Folder**, then run **Zodiac: Open Graph**. Choose **All files** to see the whole workspace.
+Say you have `code.cpp` and `code.h`. Somewhere in `code.cpp`, you already have this line.
 
-**Graph shortcut** · Press **Cmd+K**, then **Cmd+G** on macOS. Use **Ctrl** in place of **Cmd** on Windows and Linux.
+```cpp
+#include <code.h>
+```
 
-## Write in Live Preview
+That’s a link. Why write it twice just to see it on a graph?
 
-Markdown opens in Live Preview by default. Click a line to edit its syntax and move away to see it formatted. Use the **`</>`** button for VS Code’s source editor or **Read** for a rendered page. Plain text files still open in the standard editor.
+The idea was to keep everything in one workspace. VS Code already handles your code, your terminal, your debugger and pretty much any file you throw at it. So it made more sense to bring Obsidian’s way of writing and linking notes over to VS Code.
 
-![Live Preview showing Markdown on the active line, a rendered heading, a callout and tasks.](./docs/images/live-preview.png)
+And when you highlight the connections, they look a bit like constellations. Hence the name.
 
-Type `[[` to link a note, add a tag like `#project`, or open **Properties** to edit YAML. Use **Zodiac: Show Backlinks** to see which files point to the current note.
+![The 2026 note, its twelve months and their daily notes](./docs/images/calendar.png)
 
-**Using an Obsidian vault?** Open the vault root in VS Code. Both apps share the same files. Save before switching between them to avoid conflicting edits. Zodiac reads [selected vault preferences](./reference.md#working-alongside-obsidian) and leaves community plugins to Obsidian. To include code, turn off **Filters → Markdown only**.
+## How to get started
 
-## Follow a class through a project
+1. Download the VSIX above. You’ll need VS Code 1.85 or newer.
+2. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux. Run **Extensions: Install from VSIX…** and select the file.
+3. Open your project folder or Obsidian vault. Run **Zodiac: Open Graph**.
 
-Hover over a class file, then choose **Family tree → Open graph**. Parents appear above children. Click a class to open its declaration, or use **↥** next to a method in the outline to find a matching parent method.
+Already have a vault? Open the folder itself. There’s nothing to import. Both apps use the same Markdown files, so save your changes before editing the same note in the other app. Zodiac reads [some of your vault settings](./reference.md#working-alongside-obsidian). Obsidian community plugins still run in Obsidian.
 
-![A vertical inheritance graph with Shape above Circle and Square, and three generations below Circle.](./docs/images/inheritance.png)
+If you only see notes, turn off **Filters → Markdown only** to see your code as well.
 
-Try it with [Orbit Lineage](./examples/Orbit-Lineage). Open that folder, select `Circle.h`, then run **Zodiac: Open Graph**. **Pin** the outline to keep it in place. Hold **Space** to see the highlighted connections behind it.
+## Writing notes
+
+Click a line to see the Markdown you’re editing. Move to the next line and it goes back to the formatted view. The **`</>`** button takes you back to VS Code’s source editor. TXT files open there as usual.
+
+![Live Preview with Markdown visible on the line being edited](./docs/images/live-preview.png)
+
+Type `[[` to link a file or add a tag like `#project`. You can even link a note from a code comment.
+
+```cpp
+// [[Overview]]
+#include <code.h>
+```
+
+Now `code.cpp` connects to both `Overview.md` and `code.h`. Try it in the [sample notebook](./examples/Notebook).
+
+## Reading someone else’s code
+
+Say you’re looking at `Circle.h`. What does it inherit from? Does anything inherit from it? Where was `area()` originally defined?
+
+Hover over the file in the graph. Click **↥** beside a method to jump to the matching parent method. For the whole hierarchy, click **Open graph** beside **Family tree**.
+
+![Circle inherits from Shape, with Disk, Badge and Medal below it](./docs/images/inheritance.png)
+
+Try this with [Orbit Lineage](./examples/Orbit-Lineage). If the outline gets in the way, pin it and hold **Space**. The outline disappears while the connections stay highlighted.
 
 ## Supported languages
-
-Zodiac uses static pattern matching to find local dependencies. The table describes what it looks for in each language.
 
 | Language or format | Connections |
 | --- | --- |
@@ -66,23 +80,19 @@ Zodiac uses static pattern matching to find local dependencies. The table descri
 | CSS, SCSS, Sass, Less | Imports, module directives and `url()` |
 | GLSL, Metal, HLSL | Local shader includes and file references |
 
-**Class outlines and inheritance** cover common declarations in C++, Python, JavaScript, TypeScript, Java, Kotlin, C#, Swift and PHP. For some other files Zodiac can use symbols from your installed VS Code language provider.
+The built-in **class outlines and inheritance graph** cover common declarations in C++, Python, JavaScript, TypeScript, Java, Kotlin, C#, Swift and PHP. Other languages may have outlines through your installed VS Code language extensions.
 
-**Cross-language links** can connect C++ to a shader, Python to YAML, or JavaScript to JSON. To link code to a note explicitly, write `// [[Design]]` in a C++ comment. Generated paths, complex macros and ambiguous names can leave gaps. See the [resolution limits](./reference.md#resolution-and-limits).
+Links can cross languages too. In [Orbit Lab](./examples/Orbit-Lab), a C++ file loads a shader, and both Python and JavaScript read the same JSON file. Zodiac scans the source without running your project. Generated paths, macros and ambiguous names can be missed.
 
-## Explore the examples
+## More
 
-Clone or [download the source](https://github.com/IILalune/Zodiac-extension/archive/refs/heads/Projects.zip) and open one sample folder at a time. No project build is required.
-
-| Folder | Try this |
-| --- | --- |
-| [Orbit Vault](./examples/Orbit-Vault) | Open `Start.md`, enable tags and search for `#project`. |
-| [Orbit Lab](./examples/Orbit-Lab) | Follow `engine/main.cpp` to a shader and its shared include. |
-| [Orbit Lineage](./examples/Orbit-Lineage) | Trace the inheritance chain from `Shape` to `Medal`. |
+- [Manual](./manual.md) · Writing, linking and navigating the graph
+- [Full reference](./reference.md) · Settings, language details and troubleshooting
+- [Sample vault](./examples/Orbit-Vault) · Try tags, backlinks and filters
 
 ## Build from source
 
-Use Node.js 22 and npm on macOS, Linux or a compatible POSIX shell.
+Use Node.js 22 and npm in a POSIX shell. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -90,10 +100,12 @@ npm test
 npm run pack
 ```
 
-The build writes `zodiac-2.2.4.vsix` at the repository root. The internal extension ID remains `local-workbench.code-orbit` so existing Code Orbit installations can upgrade in place.
+The extension source is in [src](./src). The build writes `zodiac-2.2.5.vsix` at the repository root. The extension ID is still `local-workbench.code-orbit` so you can upgrade from Code Orbit.
 
-## License and credits
+## License
 
-Zodiac’s code is available under the [MIT License](./LICENSE). The LaLune Dorée name and original artwork are [reserved separately](./BRANDING.md). See [third-party notices](./NOTICE.txt) for bundled libraries.
+[MIT](./LICENSE) covers the code. The LaLune Dorée name and artwork are [reserved separately](./BRANDING.md). See [third-party notices](./NOTICE.txt) for bundled libraries.
 
-Zodiac is an independent project inspired by Obsidian. It is unaffiliated with Obsidian and Microsoft.
+Zodiac is an independent project, unaffiliated with Obsidian or Microsoft.
+
+*A LaLune Dorée product*

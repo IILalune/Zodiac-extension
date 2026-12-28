@@ -1,7 +1,7 @@
 const { chromium } = require("playwright-core"),
   assert = require("node:assert/strict"),
   fs = require("node:fs"),
-  { model } = require("./model");
+  { model } = require("../model");
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core"),
     fs.writeFileSync(
       tmp,
       fs
-        .readFileSync("view.html", "utf8")
+        .readFileSync("src/view.html", "utf8")
         .replaceAll("NONCE", "abcdef12345678")
         .replace("VIEW_JS", "dist/view.js")
         .replace(

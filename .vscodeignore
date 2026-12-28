@@ -5,8 +5,8 @@
 !package.json
 dist/cytoscape.min.js
 
-!media/zodiac.png
-!media/markdown.json
+!src/media/zodiac.png
+!src/media/markdown.json
 
 !reference.md
 !manual.md

@@ -11,7 +11,7 @@ const { chromium } = require("playwright-core"),
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     const html = fs
-      .readFileSync("view.html", "utf8")
+      .readFileSync("src/view.html", "utf8")
       .replaceAll("NONCE", "abcdef12345678")
       .replace("VIEW_JS", "dist/view.js")
       .replace(
@@ -24,8 +24,8 @@ const { chromium } = require("playwright-core"),
       id,
       body: fs.readFileSync("examples/Orbit-Lineage/" + id, "utf8"),
     }));
-    const { nodes, edges } = require("./model").model(files);
-    const o = require("./outlines").outlines(files, edges);
+    const { nodes, edges } = require("../model").model(files);
+    const o = require("../outlines").outlines(files, edges);
     await page.evaluate((m) => window.postMessage(m, "*"), {
       nodes,
       edges,

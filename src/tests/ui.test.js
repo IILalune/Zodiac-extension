@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core"),
     });
     for (const name of ["view", "reader"]) {
       let html = fs
-        .readFileSync(name + ".html", "utf8")
+        .readFileSync("src/" + name + ".html", "utf8")
         .replaceAll("NONCE", "abcdefgh12345678")
         .replace("CSP_SOURCE", "'self'")
         .replace("GRAPH_LIB", "dist/cytoscape.min.js")
@@ -23,11 +23,11 @@ const { chromium } = require("playwright-core"),
         );
       fs.writeFileSync(".test.html", html);
       await page.goto("file://" + process.cwd() + "/.test.html");
-      const demo = require("./model").model(
+      const demo = require("../model").model(
         fs
-          .readdirSync("demo")
+          .readdirSync("examples/Notebook")
           .filter((id) => !id.startsWith("."))
-          .map((id) => ({ id, body: fs.readFileSync("demo/" + id, "utf8") })),
+          .map((id) => ({ id, body: fs.readFileSync("examples/Notebook/" + id, "utf8") })),
       );
       const { nodes, edges } = demo;
       await page.evaluate(
