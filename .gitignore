@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.vsix
+!downloads/*.vsix
+/*.png
+/media/size-check.png
+/.*-test.html
+/.test.html
+/.hover.html
+*.log
