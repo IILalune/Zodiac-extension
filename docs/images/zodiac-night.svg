@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" role="img" aria-labelledby="title">
-  <title id="title">A crescent moon and two constellations in a cloudy night sky</title>
+  <title id="title">Two constellations joined by a gold star in a cloudy night sky</title>
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
       <stop stop-color="#15121f"/><stop offset="1" stop-color="#282036"/>
     </linearGradient>
     <radialGradient id="glow"><stop stop-color="#e5bd7a" stop-opacity=".16"/><stop offset="1" stop-color="#e5bd7a" stop-opacity="0"/></radialGradient>
-    <mask id="crescent"><rect width="1200" height="220" fill="white"/><circle cx="646" cy="76" r="39" fill="black"/></mask>
   </defs>
   <rect width="1200" height="220" rx="18" fill="url(#sky)"/>
   <circle cx="600" cy="110" r="100" fill="url(#glow)"/>
-  <circle cx="600" cy="110" r="43" fill="#e8c17e" mask="url(#crescent)"/>
+  <path d="M493 131 600 110 702 114" fill="none" stroke="#c4adef" stroke-width="1.4" opacity=".55"/>
+  <path fill="#f3cc87" d="M600 78 Q603 107 629 110 Q603 113 600 142 Q597 113 571 110 Q597 107 600 78Z"/>
   <g fill="none" stroke="#c4adef" stroke-width="1.4" opacity=".55">
     <path d="M318 46 382 66 432 98 363 146 493 131 M382 66 408 36"/>
     <path d="M702 114 753 48 796 93 854 129 923 83 982 67 M796 93 783 160"/>

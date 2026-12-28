@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/images/zodiac-night.svg" width="100%" alt="A crescent moon between two constellations">
+  <img src="./docs/images/zodiac-night.svg" width="100%" alt="Two constellations joined by a gold star">
 </p>
 
 <p align="center">
