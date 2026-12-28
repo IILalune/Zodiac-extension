@@ -1,3 +1,9 @@
+Third-party licenses
+
+Zodiac uses libraries written by other developers to read note properties,
+render Markdown, and recognize links. Each library’s name appears below
+with its copyright and license terms.
+
 yaml
 Copyright Eemeli Aro <eemeli@gmail.com>
 
