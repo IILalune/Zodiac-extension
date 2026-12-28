@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/images/zodiac-night.svg" width="100%" alt="Two constellations joined by a gold star">
+  <img src="./docs/images/zodiac-constellations.svg" width="100%" alt="Two constellations joined by a gold star">
 </p>
 
 <p align="center">
@@ -17,6 +17,14 @@
   <a href="./manual.md">Manual</a> ·
   <a href="#supported-languages">Supported languages</a>
 </p>
+
+## Shortcuts
+
+| Action | Mac | Windows / Linux |
+| --- | --- | --- |
+| Open the graph | `⌘K` then `⌘G` | `Ctrl+K` then `Ctrl+G` |
+| Find all Zodiac commands | `⌘⇧P` then type `Zodiac` | `Ctrl+Shift+P` then type `Zodiac` |
+| Hide the outline and keep connections highlighted | Hold `Space` | Hold `Space` |
 
 ## Why VS Code?
 
