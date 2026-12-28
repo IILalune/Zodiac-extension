@@ -1,0 +1,981 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'nonce-NONCE'; style-src 'unsafe-inline'"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        color: #ededdf;
+        overflow: hidden;
+        font: 13px/1.5 var(--vscode-font-family, system-ui);
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #242422;
+        border: 0;
+        border-radius: 7px;
+        padding: 7px 10px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #383830;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 1px solid var(--accent, var(--node));
+      }
+      #tools {
+        position: fixed;
+        top: 9px;
+        right: 9px;
+        background: #0009;
+        color: #e5df37;
+        display: grid;
+        place-items: center;
+        padding: 9px;
+      }
+      #tools:hover {
+        background: #242422;
+      }
+      aside {
+        position: fixed;
+        right: 12px;
+        top: 58px;
+        width: min(318px, calc(100vw - 24px));
+        max-height: calc(100vh - 70px);
+        overflow: auto;
+        background: #121211f5;
+        border: 1px solid #343430;
+        border-radius: 14px;
+        padding: 15px;
+        box-shadow: 0 10px 36px #0008;
+      }
+      header,
+      #controls,
+      nav {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+      }
+      header b {
+        font-size: 15px;
+      }
+      #status {
+        font-size: 11px;
+        color: #bdbdaf;
+      }
+      #controls {
+        gap: 6px 12px;
+        margin: 14px 0;
+        color: #dadad0;
+        font-size: 12px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      input {
+        accent-color: #e5df37;
+        margin: 0;
+      }
+      select {
+        padding: 3px;
+      }
+      #search {
+        width: 100%;
+        margin-top: 11px;
+      }
+      #details {
+        border-top: 1px solid #343430;
+        padding-top: 12px;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+      }
+      #details button {
+        display: block;
+        text-align: left;
+        width: 100%;
+        margin: 4px 0;
+        overflow-wrap: anywhere;
+      }
+      #details h3 {
+        font: inherit;
+        color: #aaa99a;
+        margin: 12px 0 6px;
+      }
+      #open,
+      #local {
+        color: #e5df37;
+      }
+      #notice {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #bbbba5;
+        text-align: center;
+        pointer-events: none;
+      }
+      #reset {
+        position: fixed;
+        left: 12px;
+        top: 12px;
+        background: #131312e8;
+        color: #dedecd;
+      }
+      @media (max-width: 440px) {
+        aside {
+          max-height: 58vh;
+          top: auto;
+          bottom: 10px;
+        }
+        #controls {
+          gap: 6px;
+        }
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      body[data-theme="VS Code"]
+        :is(aside, #tools, #reset, button, select, input) {
+        background: var(--vscode-editorWidget-background, #222634);
+        color: var(--fg);
+        border: 1px solid var(--edge);
+      }
+      body[data-theme="Ocean"]
+        :is(aside, #tools, #reset, button, select, input) {
+        background: #14233b;
+        color: var(--fg);
+      }
+      body #tools,
+      body #open,
+      body #local {
+        color: var(--accent, var(--node)) !important;
+      }
+      body #status,
+      body #controls,
+      body #details h3,
+      body #notice {
+        color: var(--fg);
+      }
+      body button:hover {
+        outline: 1px solid var(--accent, var(--node));
+      }
+      #theme {
+        margin-top: 10px;
+        width: 100%;
+      }
+
+      #panel {
+        padding: 0 14px 14px;
+        scrollbar-width: thin;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        background: inherit;
+        padding: 12px 0 6px;
+        z-index: 2;
+      }
+      #status {
+        display: block;
+        margin-bottom: 10px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 12px 0;
+        font-weight: 600;
+      }
+      details {
+        border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+        padding-bottom: 4px;
+      }
+      #controls,
+      #displayOptions,
+      #physics {
+        display: grid;
+        gap: 12px;
+        margin: 8px 0 12px;
+      }
+      label {
+        justify-content: space-between;
+        color: var(--fg);
+        font-size: 13px;
+      }
+      input[type="checkbox"] {
+        appearance: none;
+        width: 30px;
+        height: 17px;
+        padding: 2px;
+        border: none !important;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--fg) 30%, transparent) !important;
+        cursor: pointer;
+      }
+      input[type="checkbox"]:checked {
+        background: var(--accent, var(--node)) !important;
+      }
+      input[type="checkbox"]::before {
+        content: "";
+        display: block;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: white;
+        transition: transform 0.14s;
+      }
+      input[type="checkbox"]:checked::before {
+        transform: translateX(13px);
+        background: var(--bg);
+      }
+      .slider {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+      .slider input {
+        grid-column: 1/-1;
+        width: 100%;
+        padding: 0;
+        accent-color: var(--accent, var(--node));
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent, var(--node));
+      }
+      .group {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 32px 30px;
+        gap: 5px;
+        margin: 6px 0;
+      }
+      .group input {
+        min-width: 0;
+        width: 100%;
+      }
+      .group input[type="color"] {
+        height: 32px;
+        padding: 2px;
+        cursor: pointer;
+      }
+      #newGroup {
+        width: 100%;
+        margin: 5px 0 12px;
+      }
+      small {
+        display: block;
+        opacity: 0.8;
+        margin: 4px 0 8px;
+      }
+      #search {
+        margin: 0 0 6px;
+      }
+      nav {
+        margin-bottom: 10px;
+      }
+      #replay {
+        position: fixed;
+        top: 58px;
+        right: 12px;
+        background: var(--bg);
+        color: var(--accent, var(--node));
+        padding: 7px 10px;
+        display: grid;
+        place-items: center;
+      }
+      #outlineCard {
+        position: fixed;
+        z-index: 4;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        border: 1px solid
+          color-mix(in srgb, var(--accent, var(--node)) 32%, var(--bg));
+        background: color-mix(
+          in srgb,
+          var(--bg) var(--glass, 100%),
+          transparent
+        );
+        color: var(--fg);
+        border-radius: 9px;
+        box-shadow: 0 6px 18px #0003;
+        line-height: 1.32;
+        backdrop-filter: blur(12px);
+        animation: appear 0.12s ease-out;
+        overflow-wrap: anywhere;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(3px);
+        }
+      }
+      #outlineCard .cap {
+        display: flex;
+        align-items: center;
+        gap: 0.18em;
+        position: sticky;
+        top: 0;
+        background: color-mix(in srgb, var(--bg) 94%, var(--fg));
+        padding: 0.35em 0.6em;
+        border-bottom: 1px solid var(--edge);
+        z-index: 1;
+      }
+      .cap strong {
+        flex: 1;
+        font-size: 1.07em;
+      }
+      body[data-theme] #outlineCard button {
+        background: none;
+        color: inherit;
+        border: none;
+        padding: 0.18em 0.32em;
+        text-align: left;
+        font: inherit;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      body[data-theme] #outlineCard button:hover {
+        outline: none;
+        background: color-mix(
+          in srgb,
+          var(--accent, var(--node)) 16%,
+          transparent
+        );
+      }
+      body #outlineCard .cap button {
+        font-size: 1.18em;
+        min-width: 1.45em;
+        text-align: center;
+        line-height: 1.12;
+      }
+      body[data-theme] #outlineCard.pinned {
+        border-color: var(--accent, var(--node));
+      }
+      body[data-theme] #outlineCard .cap .pin[aria-pressed="true"] {
+        background: var(--accent, var(--node));
+        color: var(--bg);
+      }
+      body[data-theme] #outlineCard .cap .pin {
+        font-size: 1em;
+        font-weight: 650;
+        padding: 0.3em 0.45em;
+        background: color-mix(
+          in srgb,
+          var(--accent, var(--node)) 14%,
+          transparent
+        );
+        color: var(--accent, var(--node));
+        touch-action: none;
+      }
+      #outlineCard .symbols {
+        padding: 0.24em 0.58em 0.35em;
+      }
+      #outlineCard .classRow {
+        padding: 0.24em 0;
+      }
+      #outlineCard .className {
+        font-weight: 650;
+      }
+      body[data-theme] #outlineCard button:is(.origin, .base, .className) {
+        color: var(--accent, var(--node));
+      }
+      #outlineCard :is(.method, .inherited) {
+        border-top: 1px solid color-mix(in srgb, var(--fg) 11%, transparent);
+        padding: 0.2em 0;
+      }
+      body[data-theme] #outlineCard .signature {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.6em;
+        width: 100%;
+        font-family: var(--vscode-editor-font-family, monospace);
+      }
+      body[data-theme] #outlineCard .origin {
+        display: block;
+        font-size: 0.94em;
+        margin-left: 0.65em;
+      }
+      #outlineCard :is(.line, .muted) {
+        opacity: 0.67;
+        font-size: 0.92em;
+      }
+      #outlineCard .muted {
+        padding: 0 0.35em;
+      }
+      body #outlineCard .inherited summary {
+        font-weight: 400;
+        opacity: 0.82;
+        padding: 0.28em 0.32em;
+      }
+      body #outlineCard .inherited button {
+        display: block;
+      }
+      body.peek :is(#outlineCard, #panel, #tools, #reset, #replay, #notice) {
+        opacity: 0;
+        animation: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #outlineCard {
+          animation: none;
+        }
+      }
+      #outlineCard .method {
+        display: flex;
+        align-items: center;
+      }
+      body[data-theme] #outlineCard .origin {
+        font-size: 1.15em;
+        line-height: 1;
+        margin: 0;
+        font-weight: 600;
+      }
+      body[data-theme] #outlineCard .signature {
+        flex: 1;
+        min-width: 0;
+      }
+      .treeTitle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.28em 0;
+        color: var(--fg);
+      }
+      .treeBlock {
+        border-top: 1px solid var(--edge);
+      }
+      body[data-theme] #outlineCard .expandTree {
+        color: var(--accent, var(--node));
+        font-size: 1.2em;
+      }
+      body[data-theme] :is(#familyView, #outlineCard) .treeRow {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.55em;
+        padding: 0.35em 0.4em 0.35em calc(0.45em + var(--indent) * 1em);
+        font: inherit;
+        background: transparent;
+        color: var(--fg);
+        border: 0;
+        outline: 0;
+        text-align: left;
+        position: relative;
+      }
+      .treeRow::before {
+        content: "";
+        background: var(--relation);
+        flex: none;
+        width: 0.65em;
+        height: 0.65em;
+        border-radius: 50%;
+      }
+      .treeRow:not([data-depth="0"])::after {
+        content: "";
+        position: absolute;
+        left: calc(var(--indent) * 1em - 0.31em);
+        top: -0.48em;
+        bottom: 50%;
+        width: 0.5em;
+        border-left: 1px solid var(--edge);
+        border-bottom: 1px solid var(--edge);
+        border-radius: 0 0 0 0.25em;
+      }
+      .treeRow .branchName {
+        font-weight: 550;
+        overflow-wrap: anywhere;
+      }
+      .treeRow .relation {
+        margin-left: auto;
+        font-size: 0.89em;
+        white-space: nowrap;
+        color: color-mix(in srgb, var(--relation) 80%, var(--fg));
+      }
+      body[data-theme]
+        :is(#familyView, #outlineCard)
+        .treeRow:is([data-role="current"], :hover, :focus-visible) {
+        background: var(--relation);
+        color: var(--inverseInk);
+      }
+      body[data-light] {
+        --inverseInk: #100e19;
+      }
+      body[data-light="true"] {
+        --inverseInk: #fffdf7;
+      }
+      .treeRow:is([data-role="current"], :hover, :focus-visible) .relation {
+        color: inherit;
+      }
+      .treeRow:is([data-role="current"], :hover, :focus-visible)::before {
+        background: currentColor;
+      }
+      .treeRow:is([data-role="current"], :hover, :focus-visible) {
+        --edge: currentColor;
+      }
+      #familyView {
+        width: min(1120px, 96vw);
+        height: 94vh;
+        max-width: none;
+        max-height: none;
+        border: 1px solid #514662;
+        border-radius: 14px;
+        background: #171321;
+        color: #f4edff;
+        padding: 0;
+        overflow: clip;
+        font-size: 13px;
+      }
+      #familyView[open] {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      #familyView::backdrop {
+        background: #080615ab;
+        backdrop-filter: blur(4px);
+      }
+      .familyBar {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 9px 12px;
+        border-bottom: 1px solid #373047;
+      }
+      .familyBar strong {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #familyView .familyBar button {
+        background: #30283f;
+        color: #eee5ff;
+        min-width: 30px;
+        padding: 4px 8px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      #familyView .familyBar button:hover {
+        background: #554471;
+      }
+      .percentage {
+        font-size: 11px;
+        min-width: 38px;
+        text-align: center;
+        color: #cdc0e3;
+      }
+      .familyArea {
+        overflow: clip;
+        position: relative;
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+        background:
+          radial-gradient(#b6a6dc1c 0.8px, transparent 1px) center/18px 18px,
+          var(--sky, #100e19);
+      }
+      .familyArea:active {
+        cursor: grabbing;
+      }
+      .familyStage {
+        position: absolute;
+        transform-origin: 0 0;
+      }
+      .familyStage svg {
+        position: absolute;
+        overflow: visible;
+        fill: none;
+        stroke-width: 1.25;
+        stroke-linejoin: round;
+      }
+      .familyStage path {
+        opacity: 0.82;
+      }
+      .familyStage path.lit {
+        opacity: 1;
+        stroke-width: 1.9;
+      }
+      #familyView .familyStage .classNode {
+        position: absolute;
+        display: grid;
+        align-content: center;
+        text-align: center;
+        background: color-mix(in srgb, var(--tone) 10%, var(--sky, #12101e));
+        color: var(--tone);
+        border: 1px solid color-mix(in srgb, var(--tone) 75%, transparent);
+        border-radius: 11px;
+        font-size: 14px;
+        line-height: 1.35;
+        padding: 0 8px;
+      }
+      .classNode strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .classNode span {
+        font-size: 11px;
+        color: #ddd5ef;
+      }
+      #familyView .familyStage .classNode[data-role="current"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 28%, transparent);
+      }
+      #familyView
+        .familyStage
+        .classNode:is([data-role="current"], :hover, :focus-visible, .linked) {
+        border-color: var(--tone);
+        background: var(--tone);
+        color: var(--inverseInk);
+      }
+      #familyView
+        .familyStage
+        .classNode:is([data-role="current"], :hover, :focus-visible, .linked)
+        span {
+        color: inherit;
+      }
+      .familyHint {
+        text-align: center;
+        font-size: 11px;
+        color: #c4b9d7;
+        padding: 6px;
+        border-top: 1px solid #373047;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 450px) {
+        .percentage {
+          display: none;
+        }
+        .familyHint {
+          font-size: 10px;
+        }
+        .familyBar {
+          padding: 6px;
+          gap: 3px;
+        }
+      }
+      .treeRow .guide {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--edge);
+        pointer-events: none;
+      }
+      body[data-theme^="LaLune"] {
+        --accent: var(--focus);
+        --surface: #201c24;
+        --rim: #483a2c;
+        --field: #2c2527;
+        --sky: #0e0d17;
+        color-scheme: dark;
+      }
+      body[data-theme="LaLune Dorée Light"] {
+        --surface: #f3e9d6;
+        --rim: #ddc8a8;
+        --field: #eadfc9;
+        --sky: var(--bg);
+        color-scheme: light;
+      }
+      body[data-theme^="LaLune"]
+        :is(#panel, #tools, #reset, #replay, #familyView) {
+        background: var(--surface);
+        border: 1px solid var(--rim);
+        color: var(--fg);
+      }
+      body[data-theme^="LaLune"] #panel :is(button, input, select),
+      body[data-theme^="LaLune"] #familyView .familyBar button {
+        background: var(--field);
+        color: var(--fg);
+      }
+      body[data-theme^="LaLune"] :is(#panel, #familyView) button:hover {
+        background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+      }
+      body[data-theme^="LaLune"] :is(#panel header b, .familyBar strong) {
+        font:
+          bold 17px Georgia,
+          serif;
+      }
+      body[data-theme^="LaLune"] :is(#panel summary, .percentage, .familyHint) {
+        color: var(--accent);
+      }
+      body[data-theme^="LaLune"]
+        :is(.familyBar, .familyHint, #outlineCard, #details) {
+        border-color: var(--rim);
+      }
+      body[data-theme^="LaLune"] #outlineCard .cap {
+        background: var(--surface);
+        border-color: var(--rim);
+      }
+      body[data-theme^="LaLune"] #panel input[type="checkbox"]:checked::before {
+        background: white;
+      }
+      body[data-theme^="LaLune"] #panel input::placeholder {
+        color: color-mix(in srgb, var(--fg) 70%, transparent);
+      }
+      #outlineCard .cap strong {
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      #outlineCard .cap strong:active {
+        cursor: grabbing;
+      }
+      body[data-theme] #outlineCard button.expandTree {
+        color: var(--accent, var(--node));
+        background: color-mix(
+          in srgb,
+          var(--accent, var(--node)) 13%,
+          transparent
+        );
+        padding: 0.35em 0.55em;
+        font-size: 1em;
+        font-weight: 600;
+      }
+      body[data-light="true"] {
+        --sky: var(--bg);
+      }
+      body[data-light="true"] #familyView {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      body[data-light="true"] .classNode span {
+        color: var(--fg);
+      }
+      body[data-light="true"] :is(.percentage, .familyHint) {
+        color: var(--fg);
+      }
+      body[data-light="true"] .familyArea {
+        background:
+          radial-gradient(#65461e28 0.8px, transparent 1px) center/18px 18px,
+          var(--bg);
+      }
+      #aboutZodiac {
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      #aboutZodiac summary {
+        font-size: 13px;
+      }
+      #aboutZodiac .byline {
+        color: var(--accent, var(--node));
+        font:
+          600 12px ui-monospace,
+          monospace;
+        margin: 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      body[data-theme] #tools {
+        width: 36px;
+        height: 36px;
+        padding: 7px;
+        background: transparent;
+        border: 0;
+        border-radius: 9px;
+      }
+      body[data-theme] #tools:hover {
+        background: color-mix(in srgb, var(--fg) 9%, var(--bg));
+      }
+      body[data-theme] #replay {
+        top: 49px;
+        right: 9px;
+        width: 36px;
+        height: 36px;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="canvas"
+      aria-label="Workspace graph. Open graph controls to browse files by name."
+    ></canvas>
+    <div id="notice">Mapping workspace…</div>
+    <div><button hidden id="reset">← All files</button></div>
+    <button
+      id="tools"
+      aria-label="Graph controls"
+      title="Graph controls (F)"
+      aria-expanded="false"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+        <circle cx="9.5" cy="7" r="2.5" />
+        <circle cx="14.5" cy="17" r="2.5" />
+      </svg>
+    </button>
+    <button
+      id="replay"
+      aria-label="Replay graph animation"
+      title="Replay graph animation"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+      >
+        <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6" />
+        <path d="m10 8 6 4-6 4z" />
+      </svg>
+    </button>
+    <div id="outlineCard" role="region" aria-label="File outline" hidden></div>
+    <aside hidden id="panel">
+      <header>
+        <b class="brand"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="26"
+            height="26"
+            aria-hidden="true"
+            viewBox="0 0 32 32"
+            shape-rendering="crispEdges"
+          >
+            <path
+              fill="#483a2c"
+              d="M5 0h22v1h2v1h1v1h1v2h1v22h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2Z"
+            />
+            <path
+              fill="#0e0d17"
+              d="M5 1h22v1h2v1h1v2h1v22h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2Z"
+            />
+            <path
+              fill="#16141f"
+              d="M5 2h22v1h2v2h1v6h-4v2h-6v2h-7v2H7v2H2V5h1V3h2Z"
+            />
+            <path
+              fill="#756e9c"
+              d="M5 14h1v1H5zM13 4h1v1h-1zM26 17h1v1h-1zM17 27h1v1h-1zM4 26h1v1H4zM27 4h1v1h-1z"
+            />
+            <path
+              fill="#6535a7"
+              d="M7 8h8V7h9v3h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h6v1h7v2h-9v-1H7v-3h2v-2h2v-2h2v-2h2v-2h2v-2h2v-1H7Z"
+            />
+            <path
+              fill="#b191ed"
+              d="M6 7h3v4H6v-1H5V8h1zM14 7h2v2h-2zM7 20h3v4H7v-1H6v-2h1zM16 22h2v2h-2zM23 22h3v1h1v2h-1v1h-3z"
+            />
+            <path
+              fill="#fac766"
+              d="M22 3h1v2h1v1h1v1h2v1h-2v1h-1v1h-1v2h-1v-2h-1V9h-1V8h-2V7h2V6h1V5h1zM15 13h1v2h2v1h-2v2h-1v-2h-2v-1h2zM8 25h1v1h1v1H9v1H8v-1H7v-1h1z"
+            />
+            <path
+              fill="#fff1b0"
+              d="M22 5h1v2h2v1h-2v2h-1V8h-2V7h2zM15 15h1v1h-1z"
+            />
+          </svg>
+          Zodiac</b
+        >
+        <div>
+          <button id="defaults" title="Reset graph controls and groups">
+            Reset
+          </button>
+          <button id="close" aria-label="Close settings">×</button>
+        </div>
+      </header>
+      <span id="status"></span>
+      <nav>
+        <button id="all">All files</button><button id="fit">Fit</button
+        ><button id="refresh">Refresh</button>
+      </nav>
+      <details id="filters" open>
+        <summary>Filters</summary>
+        <input
+          id="search"
+          placeholder="Search files, tags or properties…"
+          aria-label="Find a file"
+        />
+        <div id="controls"></div>
+      </details>
+      <details id="groupSection">
+        <summary>Groups</summary>
+        <small
+          >First match wins. Try ext:cpp, tag:project, path:docs or
+          status:active.</small
+        >
+        <div id="groups"></div>
+        <button id="newGroup">+ New group</button>
+      </details>
+      <details id="display">
+        <summary>Display</summary>
+        <select id="theme" aria-label="Graph theme">
+          <option>LaLune Dorée</option>
+          <option>LaLune Dorée Light</option>
+          <option>VS Code</option>
+          <option>Gold</option>
+          <option>Ocean</option>
+        </select>
+        <div id="displayOptions"></div>
+      </details>
+      <details id="forces">
+        <summary>Forces</summary>
+        <div id="physics"></div>
+      </details>
+      <div id="details"></div>
+      <details id="aboutZodiac">
+        <summary>About Zodiac</summary>
+        <p class="byline">A LaLune Dorée product</p>
+        <p>
+          Inspired by Obsidian, Zodiac brings linked Markdown notes and graph
+          navigation into VS Code.
+        </p>
+        <p>
+          Open the same vault in both apps. Save a note before switching editors
+          to avoid conflicting changes.
+        </p>
+        <p>
+          Zodiac reads selected vault preferences. It does not run Obsidian
+          community plugins or change your vault settings.
+        </p>
+        <small>Independent of Obsidian. No affiliation or endorsement.</small>
+      </details>
+    </aside>
+    <dialog id="familyView" aria-label="Class family tree"></dialog>
+    <script nonce="NONCE" src="VIEW_JS"></script>
+  </body>
+</html>

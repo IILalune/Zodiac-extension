@@ -1,0 +1,207 @@
+{
+  "name": "code-orbit",
+  "displayName": "Zodiac",
+  "publisher": "local-workbench",
+  "version": "2.2.4",
+  "description": "Explore Obsidian vaults, Markdown notes and code dependencies in one interactive graph. A LaLune Dorée product.",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./dist/main.js",
+  "categories": [
+    "Visualization"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeOrbit.open",
+        "title": "Zodiac: Open Graph",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "codeOrbit.live",
+        "title": "Zodiac: Live Preview",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "codeOrbit.read",
+        "title": "Zodiac: Reading View",
+        "icon": "$(book)"
+      },
+      {
+        "command": "codeOrbit.source",
+        "title": "Zodiac: Switch to Source",
+        "icon": "$(code)"
+      },
+      {
+        "command": "codeOrbit.note",
+        "title": "Zodiac: New Note",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "codeOrbit.jump",
+        "title": "Zodiac: Quick Switcher",
+        "icon": "$(search)"
+      },
+      {
+        "command": "codeOrbit.backlinks",
+        "title": "Zodiac: Show Backlinks",
+        "icon": "$(references)"
+      },
+      {
+        "command": "codeOrbit.manual",
+        "title": "Zodiac: Open Manual"
+      },
+      {
+        "command": "codeOrbit.reference",
+        "title": "Zodiac: Open Reference"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "codeOrbit.reader",
+        "displayName": "Zodiac Writer",
+        "selector": [
+          {
+            "filenamePattern": "*.txt"
+          }
+        ],
+        "priority": "option"
+      },
+      {
+        "viewType": "codeOrbit.preview",
+        "displayName": "Zodiac Reading View",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          }
+        ],
+        "priority": "option"
+      },
+      {
+        "viewType": "codeOrbit.live",
+        "displayName": "Zodiac Live Preview",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "codeOrbit.open",
+          "group": "navigation@3",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "codeOrbit.read",
+          "group": "navigation@2",
+          "when": "(resourceExtname == .md || resourceExtname == .txt) && activeCustomEditorId != codeOrbit.reader && activeCustomEditorId != codeOrbit.preview && activeCustomEditorId != codeOrbit.live"
+        },
+        {
+          "command": "codeOrbit.source",
+          "group": "navigation@1",
+          "when": "activeCustomEditorId == codeOrbit.reader || activeCustomEditorId == codeOrbit.preview || activeCustomEditorId == codeOrbit.live"
+        },
+        {
+          "command": "codeOrbit.live",
+          "group": "navigation@1",
+          "when": "resourceExtname == .md && activeCustomEditorId != codeOrbit.live && activeCustomEditorId != codeOrbit.preview"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "codeOrbit.open",
+          "when": "!explorerResourceIsFolder"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "codeOrbit.open",
+        "key": "ctrl+k ctrl+g",
+        "mac": "cmd+k cmd+g"
+      }
+    ],
+    "configuration": {
+      "title": "Zodiac",
+      "properties": {
+        "codeOrbit.graphTheme": {
+          "type": "string",
+          "enum": [
+            "LaLune Dorée",
+            "LaLune Dorée Light",
+            "VS Code",
+            "Gold",
+            "Ocean"
+          ],
+          "default": "LaLune Dorée",
+          "description": "Graph palette. VS Code follows your active editor theme."
+        },
+        "codeOrbit.followEditor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Center the local graph on the active note or code file."
+        },
+        "codeOrbit.commentLinksOnly": {
+          "type": "boolean",
+          "default": true,
+          "description": "Only recognize manual wiki links in code comments. Turn off for legacy whole-file wiki links. Code tags still require comments."
+        },
+        "codeOrbit.vaultSettings": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use selected Obsidian note, link and graph preferences from a single vault root. Zodiac never writes vault settings."
+        }
+      }
+    },
+    "snippets": [
+      {
+        "language": "markdown",
+        "path": "./media/markdown.json"
+      }
+    ]
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/markdown": "^1.8.3",
+    "d3-force": "^3.0.1",
+    "markdown-it": "^15.2.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:cpp",
+    "onLanguage:c"
+  ],
+  "scripts": {
+    "build": "esbuild extension.js --bundle --platform=node --external:vscode --outfile=dist/main.js && esbuild view.js --bundle --minify --outfile=dist/view.js && esbuild reader.js --bundle --minify --outfile=dist/reader.js && cp reader.html view.html dist/",
+    "test": "node graph.test.js && node dependencies.test.js && node outlines.test.js && node vault.test.js && node family.test.js",
+    "pack": "npm run build && vsce package --no-dependencies --githubBranch Projects --out zodiac-2.2.4.vsix"
+  },
+  "icon": "media/zodiac.png",
+  "license": "MIT",
+  "author": "LaLune Dorée",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IILalune/Zodiac-extension.git"
+  },
+  "homepage": "https://github.com/IILalune/Zodiac-extension#readme",
+  "bugs": {
+    "url": "https://github.com/IILalune/Zodiac-extension/issues"
+  }
+}

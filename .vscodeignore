@@ -1,0 +1,15 @@
+**
+!dist/**
+!README.md
+!NOTICE.txt
+!package.json
+dist/cytoscape.min.js
+
+!media/zodiac.png
+!media/markdown.json
+
+!reference.md
+!manual.md
+
+!LICENSE
+!BRANDING.md

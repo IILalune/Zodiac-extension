@@ -1,0 +1,25 @@
+{
+  "Zodiac callout": {
+    "prefix": "zcallout",
+    "body": [
+      "> [!${1|note,tip,warning,info,example,question,quote,todo|}] ${2:Title}",
+      "> $0"
+    ],
+    "description": "Insert an Obsidian-style callout"
+  },
+  "Zodiac task": {
+    "prefix": "ztask",
+    "body": "- [ ] $0",
+    "description": "Insert a task"
+  },
+  "Zodiac highlight": {
+    "prefix": "zmark",
+    "body": "==${1:$TM_SELECTED_TEXT}==$0",
+    "description": "Highlight text"
+  },
+  "Zodiac embed": {
+    "prefix": "zembed",
+    "body": "![[${1:Note}]]$0",
+    "description": "Embed a note"
+  }
+}
