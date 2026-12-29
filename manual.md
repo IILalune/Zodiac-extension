@@ -45,7 +45,7 @@ Run **Zodiac: Open Graph**. The graph opens in a tab in the same editor group. R
 - **Hover** to highlight connections. **Click** to open a file.
 - **Shift-click** to inspect incoming and outgoing links.
 - **Drag** a node to move it, or drag the background to pan. Scroll to zoom.
-- **Pin** an outline to keep it open. Hold **Space** to see the highlighted graph behind it.
+- **Pin** an outline, then hover over another file and pin it too. Drag the titles to arrange them. Hold **Space** to see the links, **×** closes one outline and **Esc** closes all.
 
 <details>
 <summary>Why is one note larger than another?</summary>

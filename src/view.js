@@ -516,7 +516,7 @@ new MutationObserver(() => {
 });
 setTheme("LaLune Dorée");
 function panel(show) {
-  if (show) dismiss();
+  if (show) clearPins();
   if (show) glide = null;
   get("panel").hidden = !show;
   get("tools").setAttribute("aria-expanded", String(show));
@@ -535,9 +535,9 @@ function resize() {
   paint();
 }
 new ResizeObserver(() => {
-  if (!pinned) dismiss();
+  dismiss();
   resize();
-  if (pinned) placeCard();
+  for (const entry of pins.values()) placeCard(entry, true);
 }).observe(canvas);
 resize();
 let previousCenter,
@@ -600,23 +600,28 @@ function restart(energy) {
 }
 const isMarkdown = (n) => n?.kind === "note" && /\.md$/i.test(n.id);
 let lastHub;
-const branches = new Set(),
+const direct = new Set(),
+  branches = new Set(),
   outerNotes = new Set();
 function updateBranches(hot) {
-  const hub = opts.markdownHubs && isMarkdown(hot) ? hot : null;
-  if (hub === lastHub) return;
-  lastHub = hub;
+  if (hot === lastHub) return;
+  lastHub = hot;
   branches.clear();
   outerNotes.clear();
-  if (!hub) return;
-  for (const n of hub.neighbors) {
-    if (!isMarkdown(n)) continue;
-    branches.add(n);
-    for (const child of n.neighbors) {
-      if (child !== hub && !hub.neighbors.has(child) && isMarkdown(child))
-        outerNotes.add(child);
+  direct.clear();
+  const roots = new Set(pins.keys());
+  if (hot) roots.add(hot);
+  for (const root of roots) {
+    for (const n of root.neighbors) {
+      direct.add(n);
+      if (opts.markdownHubs && isMarkdown(root) && isMarkdown(n))
+        branches.add(n);
     }
   }
+  for (const branch of branches)
+    for (const child of branch.neighbors)
+      if (!roots.has(child) && !direct.has(child) && isMarkdown(child))
+        outerNotes.add(child);
 }
 function layout(nodes, edges) {
   const sizeOf = (id) => {
@@ -645,7 +650,7 @@ function layout(nodes, edges) {
     recolor();
     return;
   }
-  dismiss();
+  clearPins();
   animation = 0;
   const origin = existing.get(center);
   motion.stop().force("links", null);
@@ -743,9 +748,15 @@ function fit(instant) {
   tx += (width / 2 - ((r + l) * zoom) / 2 - tx) * k;
   ty += (height / 2 - ((b + t) * zoom) / 2 - ty) * k;
 }
-const card = get("outlineCard");
-let peeking = false,
-  pinned = false;
+const pins = new Map();
+let preview,
+  peeking = false;
+function clearPins() {
+  for (const { card } of pins.values()) card.remove();
+  pins.clear();
+  lastHub = null;
+  dismiss();
+}
 function peek(on) {
   peeking = on;
   document.body.classList.toggle("peek", on);
@@ -771,9 +782,8 @@ window.addEventListener("keyup", (e) => {
 window.addEventListener("blur", () => {
   if (peeking) peek(false);
 });
-function placeCard() {
-  if (!shown || card.hidden) return;
-  const node = shown;
+function placeCard({ card, node }, keepPosition = false) {
+  if (!card.isConnected) return;
   const scale = opts.outlineScale / 100;
   card.style.fontSize = 11 * scale + "px";
   card.style.width = Math.min(width - 12, Math.round(258 * scale)) + "px";
@@ -796,6 +806,13 @@ function placeCard() {
       ) + "px";
   }
   const h = card.offsetHeight;
+  if (keepPosition) {
+    card.style.left =
+      Math.max(6, Math.min(width - w - 6, card.offsetLeft)) + "px";
+    card.style.top =
+      Math.max(6, Math.min(height - h - 6, card.offsetTop)) + "px";
+    return;
+  }
   // Score at opening time so the card stays still while the graph settles.
   const obstacles = [];
   for (const n of points) {
@@ -820,6 +837,9 @@ function placeCard() {
       ]);
     }
   }
+  const occupied = Array.from(pins.values(), (entry) =>
+    entry.card.getBoundingClientRect(),
+  );
   let best = Infinity;
   function candidate(l, t) {
     const left = Math.max(6, Math.min(width - w - 6, l)),
@@ -840,6 +860,13 @@ function placeCard() {
         py - ry < top + h
       )
         score += weight;
+    for (const rect of occupied) {
+      const overlapX =
+        Math.min(left + w, rect.right + 6) - Math.max(left, rect.left - 6);
+      const overlapY =
+        Math.min(top + h, rect.bottom + 6) - Math.max(top, rect.top - 6);
+      if (overlapX > 0 && overlapY > 0) score += 1000 + overlapX * overlapY;
+    }
     if (score < best) {
       best = score;
       card.style.left = left + "px";
@@ -854,28 +881,35 @@ function placeCard() {
     candidate(x - offset, y - gap - h);
     candidate(x - offset, y + gap);
   }
+  if (best >= 1000) {
+    for (const l of [6, width - w - 6])
+      for (const t of [6, height - h - 6]) candidate(l, t);
+    for (const rect of occupied) {
+      candidate(rect.left - w - 8, rect.top);
+      candidate(rect.right + 8, rect.top);
+      candidate(rect.left, rect.bottom + 8);
+      candidate(rect.left, rect.top - h - 8);
+    }
+  }
 }
 
 let cardTimer,
   exitTimer,
   request = 0,
-  shown,
   highlight = 0,
   lastFrame = 0,
   animation = 0;
 function dismiss() {
-  pinned = false;
-  card.classList.remove("pinned");
-  familyColors.clear();
+  preview?.card.remove();
+  preview = null;
+  mergeFamilies();
   clearTimeout(cardTimer);
   clearTimeout(exitTimer);
   exitTimer = null;
   request++;
-  shown = null;
-  card.hidden = true;
 }
 function leaveCard() {
-  if (peeking || pinned) return;
+  if (peeking || !preview) return;
   clearTimeout(exitTimer);
   exitTimer = setTimeout(() => {
     dismiss();
@@ -883,16 +917,12 @@ function leaveCard() {
     paint();
   }, 260);
 }
-card.onpointerenter = () => {
-  clearTimeout(exitTimer);
-  exitTimer = null;
-};
-card.onpointerleave = leaveCard;
 function schedule(node) {
   dismiss();
   if (
     !opts.outlines ||
     !node ||
+    pins.has(node) ||
     !["code", "header", "note"].includes(node.kind) ||
     !get("panel").hidden
   )
@@ -930,16 +960,15 @@ function relation({ role, distance: n }) {
     "hsl(" + (hue % 360) + " 76% " + (light ? 29 : 78) + "%)",
   ];
 }
-function highlightTree(c) {
+function mergeFamilies() {
   familyColors.clear();
-  for (const row of c.tree || []) {
-    if (!familyColors.has(row.id) || row.role === "current")
+  function add(entry) {
+    for (const row of entry.tree || [])
       familyColors.set(row.id, relation(row)[1]);
   }
-  if (shown) familyColors.set(shown.id, relation({ role: "current" })[1]);
-  paint();
+  for (const entry of pins.values()) add(entry);
+  if (preview) add(preview);
 }
-
 function outlineCard(msg) {
   if (
     request !== msg.request ||
@@ -950,9 +979,37 @@ function outlineCard(msg) {
     return;
   const { classes, functions } = msg.info;
   if (!classes.length && !functions.length) return;
-  const node = (shown = hover);
-  card.replaceChildren();
-  card.scrollTop = 0;
+  const node = hover;
+  if (pins.has(node) || preview) return;
+  const card = document.createElement("div");
+  card.className = "outlineCard";
+  card.setAttribute("role", "region");
+  card.setAttribute("aria-label", "File outline " + node.id);
+  document.body.append(card);
+  const entry = { card, node };
+  preview = entry;
+  function highlightTree(c) {
+    entry.tree = c.tree;
+    mergeFamilies();
+    paint();
+  }
+  function reposition() {
+    placeCard(entry, pins.has(node));
+  }
+  card.onpointerenter = () => {
+    if (preview !== entry) return;
+    clearTimeout(exitTimer);
+    exitTimer = null;
+  };
+  card.onpointerleave = () => {
+    if (preview === entry) leaveCard();
+  };
+  function bringForward() {
+    for (const other of pins.values()) other.card.style.zIndex = "4";
+    card.style.zIndex = "5";
+  }
+  card.onpointerdown = bringForward;
+  bringForward();
   const item = (parent, tag, cls, text) => {
     const el = document.createElement(tag);
     el.className = cls;
@@ -1002,11 +1059,12 @@ function outlineCard(msg) {
       slider.value = opts.outlineScale;
       slider.previousElementSibling.value = opts.outlineScale;
       save();
-      placeCard();
+      reposition();
     };
   }
   const pin = item(head, "button", "pin", "Pin");
   function updatePin() {
+    const pinned = pins.has(node);
     clearTimeout(exitTimer);
     exitTimer = null;
     pin.textContent = pinned ? "Pinned" : "Pin";
@@ -1018,13 +1076,24 @@ function outlineCard(msg) {
     paint();
   }
   pin.onclick = () => {
-    pinned = !pinned;
+    if (pins.delete(node)) {
+      dismiss();
+      preview = entry;
+    } else {
+      pins.set(node, entry);
+      preview = null;
+    }
+    lastHub = null;
+    mergeFamilies();
     updatePin();
   };
   updatePin();
   const close = item(head, "button", "dismiss", "×");
   close.setAttribute("aria-label", "Close outline");
   close.onclick = () => {
+    pins.delete(node);
+    lastHub = null;
+    card.remove();
     dismiss();
     hover = null;
     paint();
@@ -1107,7 +1176,7 @@ function outlineCard(msg) {
       rows.hidden = !rows.hidden;
       toggle.textContent = (rows.hidden ? "▸" : "▾") + " Family tree";
       toggle.setAttribute("aria-expanded", String(!rows.hidden));
-      placeCard();
+      reposition();
     };
     expand.onclick = () => {
       dismiss();
@@ -1132,7 +1201,7 @@ function outlineCard(msg) {
       item(inherited, "summary", "", "Inherited · " + c.inherited.length);
       for (const m of c.inherited)
         jump(inherited, m.name + "." + m.signature, "base", m.id, m.line);
-      inherited.ontoggle = placeCard;
+      inherited.ontoggle = reposition;
     }
     treeFor(c);
   }
@@ -1140,7 +1209,7 @@ function outlineCard(msg) {
     item(body, "div", "muted", "Functions");
   for (const f of functions) method(f);
   card.hidden = false;
-  placeCard();
+  reposition();
   paint();
 }
 function replay() {
@@ -1192,7 +1261,8 @@ function paint() {
     const now = performance.now(),
       dt = Math.min(65, now - lastFrame || 16);
     lastFrame = now;
-    const hot = pinned ? shown : drag?.node || hover;
+    const hot = drag?.node || hover || pins.keys().next().value;
+    const focused = (n) => n === hot || pins.has(n);
     const target = hot ? 1 : 0;
     if (!opts.animate) highlight = target;
     else {
@@ -1236,10 +1306,10 @@ function paint() {
     updateBranches(hot);
     const focusColor = hot && relation({ role: "current" })[1];
     const tone = (n) =>
-      n === hot ? focusColor : familyColors.get(n.id) || palette.node;
+      focused(n) ? focusColor : familyColors.get(n.id) || palette.node;
     const radius = (n) =>
       r(n) *
-      (n === hot
+      (focused(n)
         ? 1 + 0.22 * highlight
         : hot && familyColors.has(n.id)
           ? 1 + 0.12 * highlight
@@ -1260,8 +1330,8 @@ function paint() {
         )
           continue;
         if (
-          (a === hot ||
-            b === hot ||
+          (focused(a) ||
+            focused(b) ||
             !!(hot && familyColors.has(a.id) && familyColors.has(b.id))) !==
           active
         )
@@ -1280,7 +1350,7 @@ function paint() {
         }
         if (active) {
           // Direct edges use the other endpoint's relationship color.
-          const color = tone(b === hot ? a : b);
+          const color = tone(focused(b) ? a : b);
           ctx.stroke();
           ctx.beginPath();
           ctx.strokeStyle = color;
@@ -1352,13 +1422,13 @@ function paint() {
       const familyColor = hot && familyColors.get(n.id);
       const outer = outerNotes.has(n);
       const dim =
-        hot && !outer && !familyColor && hot !== n && !hot.neighbors.has(n);
+        hot && !outer && !familyColor && !focused(n) && !direct.has(n);
       if (!n.reveal) continue;
       ctx.globalAlpha =
         (dim || !hot ? 1 - 0.86 * highlight : outer ? 0.85 : 1) *
         n.reveal *
         (n.entering ? blend : 1);
-      if (n === hot) {
+      if (focused(n)) {
         ctx.beginPath();
         ctx.fillStyle = focusColor;
         ctx.globalAlpha = 0.14 * highlight;
@@ -1369,7 +1439,7 @@ function paint() {
       ctx.fillStyle =
         hot && !dim
           ? tone(n)
-          : n === hot
+          : focused(n)
             ? palette.fg
             : n.id === selected
               ? palette.focus
@@ -1384,13 +1454,13 @@ function paint() {
       ctx.arc(x(n), y(n), radius(n) * n.reveal, 0, 2 * Math.PI);
       ctx.fill();
       ctx.lineWidth = 1;
-      if (n === hot) {
+      if (focused(n)) {
         ctx.strokeStyle = focusColor;
         ctx.lineWidth = 0.9;
         ctx.beginPath();
         ctx.arc(x(n), y(n), radius(n) + 3, 0, 2 * Math.PI);
         ctx.stroke();
-        if (pinned) {
+        if (pins.has(n)) {
           ctx.beginPath();
           ctx.arc(x(n), y(n), radius(n) + 6, 0, 2 * Math.PI);
           ctx.stroke();
@@ -1403,11 +1473,11 @@ function paint() {
       }
       const threshold = opts.fade * (local && points.length < 42 ? 0.3 : 1);
       n.opacity =
-        opts.labels || match || n === hot || familyColor
+        opts.labels || match || focused(n) || familyColor
           ? 1
           : Math.min(1, Math.max(0, (zoom - threshold + 0.3) / 0.55));
       if (
-        (n !== shown || peeking) &&
+        (n !== preview?.node || peeking) &&
         !dim &&
         (!outer || opts.labels || match || zoom > 2.2) &&
         n.opacity &&
@@ -1429,8 +1499,8 @@ function paint() {
       const px = Math.max(len / 2, Math.min(width - len / 2, x(n))),
         py =
           y(n) > height - 36
-            ? y(n) - radius(n) - (n === hot ? 18 : 10)
-            : y(n) + radius(n) + (n === hot ? 25 : 17);
+            ? y(n) - radius(n) - (focused(n) ? 18 : 10)
+            : y(n) + radius(n) + (focused(n) ? 25 : 17);
       ctx.fillStyle = palette.bg;
       ctx.fillRect(px - len / 2, py - 13, len, 18);
       ctx.fillStyle = hot ? tone(n) : palette.fg;
@@ -1453,7 +1523,7 @@ function hit(e) {
 }
 canvas.onpointerdown = (e) => {
   if (e.button !== 0 || peeking) return;
-  if (!pinned) dismiss();
+  dismiss();
   zoomTarget = null;
   glide = null;
   canvas.setPointerCapture(e.pointerId);
@@ -1480,18 +1550,14 @@ canvas.onpointermove = (e) => {
   if (!drag) {
     if (peeking) return;
     const next = hit(e);
-    if (pinned) {
-      canvas.style.cursor = next ? "pointer" : "grab";
-      return;
-    }
     if (next === hover) {
-      if (shown) {
+      if (preview) {
         clearTimeout(exitTimer);
         exitTimer = null;
       }
       return;
     }
-    if (shown && !next) {
+    if (preview && !next) {
       if (!exitTimer) leaveCard();
       return;
     }
@@ -1584,7 +1650,7 @@ canvas.onpointerup = canvas.onpointercancel = (e) => {
 };
 canvas.onpointerleave = () => {
   if (peeking) return;
-  if (shown) {
+  if (preview) {
     leaveCard();
     return;
   }
@@ -1593,10 +1659,8 @@ canvas.onpointerleave = () => {
   paint();
 };
 canvas.onwheel = (e) => {
-  if (!pinned) {
-    dismiss();
-    hover = null;
-  }
+  dismiss();
+  hover = null;
   glide = null;
   e.preventDefault();
   auto = false;
@@ -1651,7 +1715,7 @@ window.onkeydown = (e) => {
 
   if (e.key === "Escape") {
     peek(false);
-    dismiss();
+    clearPins();
     hover = null;
     animation = 0;
     panel(false);

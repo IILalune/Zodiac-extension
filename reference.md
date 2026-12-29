@@ -10,10 +10,10 @@ Zodiac connects notes, source files and attachments in the folder you open in VS
 
 ## Install or update
 
-Zodiac is the new name for Code Orbit. The existing extension ID, settings keys, keyboard shortcuts and command IDs are preserved, so you can install this version over Code Orbit.
+The official extension ID is `LaLuneDoree.Zodiac`. Disable or uninstall the preview extension `local-workbench.code-orbit` first to avoid duplicate commands. Existing `codeOrbit` settings and keyboard shortcuts still apply.
 
 1. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux.
-2. Run **Extensions: Install from VSIX…** and choose `zodiac-2.2.7.vsix`. Reload VS Code if prompted.
+2. Run **Extensions: Install from VSIX…** and choose `zodiac-0.1.0.vsix`. Reload VS Code if prompted.
 3. Choose **File → Open Folder** and open your notes or project folder. Close and reopen tabs left over from an earlier version.
 4. Run **Zodiac: Open Manual** for everyday examples and controls or **Zodiac: Open Reference** for this guide.
 
@@ -103,7 +103,7 @@ Hover over a source or header node for about a third of a second. Its direct lin
 ### Resize the card or see behind it
 
 - Use **−** and **+** in the outline header to scale the text and card together. For precise adjustments, go to **Display → Outline size (%)**. The range is 75–150%. Narrow panes cap the card width to keep it on screen.
-- Click **Pin** to keep the outline open while you move the pointer, pan or zoom. A double ring marks the pinned file. Click **Pinned** to release it, or **×** or **Escape** to close it. Changing the graph or opening settings clears the pin.
+- Click **Pin** on each file you want to compare. Each pinned node gets a double ring and keeps its links highlighted as you pan or zoom. Drag each title to move its outline. Click **Pinned** to release one, **×** to close one or **Escape** to close them all. Changing the graph or opening settings clears the pins.
 - Hold **Space** to hide the outline and controls while keeping the highlighted nodes, filenames and arrows visible. Release to restore the controls. Highlighted arrows always show the direction of the underlying file link. **Display → Arrows** controls arrows on the rest of the graph.
 - The outline looks for free space near the selected node. Drag its filename to reposition it.
 - New outlines default to an opaque background. Previously saved transparency is preserved. Set **Display → Outline background (%)** to **100** for maximum readability. Use a lower value to make the card more transparent while keeping text readable. Size and background preferences are remembered per workspace.

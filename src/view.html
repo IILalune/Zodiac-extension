@@ -313,7 +313,7 @@
         display: grid;
         place-items: center;
       }
-      #outlineCard {
+      .outlineCard {
         position: fixed;
         z-index: 4;
         overflow: auto;
@@ -340,7 +340,7 @@
           transform: translateY(3px);
         }
       }
-      #outlineCard .cap {
+      .outlineCard .cap {
         display: flex;
         align-items: center;
         gap: 0.18em;
@@ -355,7 +355,7 @@
         flex: 1;
         font-size: 1.07em;
       }
-      body[data-theme] #outlineCard button {
+      body[data-theme] .outlineCard button {
         background: none;
         color: inherit;
         border: none;
@@ -365,7 +365,7 @@
         overflow-wrap: anywhere;
         cursor: pointer;
       }
-      body[data-theme] #outlineCard button:hover {
+      body[data-theme] .outlineCard button:hover {
         outline: none;
         background: color-mix(
           in srgb,
@@ -373,20 +373,20 @@
           transparent
         );
       }
-      body #outlineCard .cap button {
+      body .outlineCard .cap button {
         font-size: 1.18em;
         min-width: 1.45em;
         text-align: center;
         line-height: 1.12;
       }
-      body[data-theme] #outlineCard.pinned {
+      body[data-theme] .outlineCard.pinned {
         border-color: var(--accent, var(--node));
       }
-      body[data-theme] #outlineCard .cap .pin[aria-pressed="true"] {
+      body[data-theme] .outlineCard .cap .pin[aria-pressed="true"] {
         background: var(--accent, var(--node));
         color: var(--bg);
       }
-      body[data-theme] #outlineCard .cap .pin {
+      body[data-theme] .outlineCard .cap .pin {
         font-size: 1em;
         font-weight: 650;
         padding: 0.3em 0.45em;
@@ -398,23 +398,23 @@
         color: var(--accent, var(--node));
         touch-action: none;
       }
-      #outlineCard .symbols {
+      .outlineCard .symbols {
         padding: 0.24em 0.58em 0.35em;
       }
-      #outlineCard .classRow {
+      .outlineCard .classRow {
         padding: 0.24em 0;
       }
-      #outlineCard .className {
+      .outlineCard .className {
         font-weight: 650;
       }
-      body[data-theme] #outlineCard button:is(.origin, .base, .className) {
+      body[data-theme] .outlineCard button:is(.origin, .base, .className) {
         color: var(--accent, var(--node));
       }
-      #outlineCard :is(.method, .inherited) {
+      .outlineCard :is(.method, .inherited) {
         border-top: 1px solid color-mix(in srgb, var(--fg) 11%, transparent);
         padding: 0.2em 0;
       }
-      body[data-theme] #outlineCard .signature {
+      body[data-theme] .outlineCard .signature {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -422,46 +422,46 @@
         width: 100%;
         font-family: var(--vscode-editor-font-family, monospace);
       }
-      body[data-theme] #outlineCard .origin {
+      body[data-theme] .outlineCard .origin {
         display: block;
         font-size: 0.94em;
         margin-left: 0.65em;
       }
-      #outlineCard :is(.line, .muted) {
+      .outlineCard :is(.line, .muted) {
         opacity: 0.67;
         font-size: 0.92em;
       }
-      #outlineCard .muted {
+      .outlineCard .muted {
         padding: 0 0.35em;
       }
-      body #outlineCard .inherited summary {
+      body .outlineCard .inherited summary {
         font-weight: 400;
         opacity: 0.82;
         padding: 0.28em 0.32em;
       }
-      body #outlineCard .inherited button {
+      body .outlineCard .inherited button {
         display: block;
       }
-      body.peek :is(#outlineCard, #panel, #tools, #reset, #replay, #notice) {
+      body.peek :is(.outlineCard, #panel, #tools, #reset, #replay, #notice) {
         opacity: 0;
         animation: none;
       }
       @media (prefers-reduced-motion: reduce) {
-        #outlineCard {
+        .outlineCard {
           animation: none;
         }
       }
-      #outlineCard .method {
+      .outlineCard .method {
         display: flex;
         align-items: center;
       }
-      body[data-theme] #outlineCard .origin {
+      body[data-theme] .outlineCard .origin {
         font-size: 1.15em;
         line-height: 1;
         margin: 0;
         font-weight: 600;
       }
-      body[data-theme] #outlineCard .signature {
+      body[data-theme] .outlineCard .signature {
         flex: 1;
         min-width: 0;
       }
@@ -475,11 +475,11 @@
       .treeBlock {
         border-top: 1px solid var(--edge);
       }
-      body[data-theme] #outlineCard .expandTree {
+      body[data-theme] .outlineCard .expandTree {
         color: var(--accent, var(--node));
         font-size: 1.2em;
       }
-      body[data-theme] :is(#familyView, #outlineCard) .treeRow {
+      body[data-theme] :is(#familyView, .outlineCard) .treeRow {
         width: 100%;
         display: flex;
         align-items: center;
@@ -523,7 +523,7 @@
         color: color-mix(in srgb, var(--relation) 80%, var(--fg));
       }
       body[data-theme]
-        :is(#familyView, #outlineCard)
+        :is(#familyView, .outlineCard)
         .treeRow:is([data-role="current"], :hover, :focus-visible) {
         background: var(--relation);
         color: var(--inverseInk);
@@ -729,10 +729,10 @@
         color: var(--accent);
       }
       body[data-theme^="LaLune"]
-        :is(.familyBar, .familyHint, #outlineCard, #details) {
+        :is(.familyBar, .familyHint, .outlineCard, #details) {
         border-color: var(--rim);
       }
-      body[data-theme^="LaLune"] #outlineCard .cap {
+      body[data-theme^="LaLune"] .outlineCard .cap {
         background: var(--surface);
         border-color: var(--rim);
       }
@@ -742,15 +742,15 @@
       body[data-theme^="LaLune"] #panel input::placeholder {
         color: color-mix(in srgb, var(--fg) 70%, transparent);
       }
-      #outlineCard .cap strong {
+      .outlineCard .cap strong {
         cursor: grab;
         touch-action: none;
         user-select: none;
       }
-      #outlineCard .cap strong:active {
+      .outlineCard .cap strong:active {
         cursor: grabbing;
       }
-      body[data-theme] #outlineCard button.expandTree {
+      body[data-theme] .outlineCard button.expandTree {
         color: var(--accent, var(--node));
         background: color-mix(
           in srgb,
@@ -864,7 +864,6 @@
         <path d="m10 8 6 4-6 4z" />
       </svg>
     </button>
-    <div id="outlineCard" role="region" aria-label="File outline" hidden></div>
     <aside hidden id="panel">
       <header>
         <b class="brand"

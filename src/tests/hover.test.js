@@ -19,6 +19,18 @@ const { chromium } = require("playwright-core"),
         '<body><script nonce="abcdef12345678">window.acquireVsCodeApi=()=>({postMessage:m=>window.last=m,getState:()=>null,setState:()=>{}})</script>',
       );
     fs.writeFileSync(".hover.html", html);
+    await page.addInitScript(() => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const { arc, clearRect } = proto;
+      proto.clearRect = function (...args) {
+        window.dots = new Map();
+        return clearRect.apply(this, args);
+      };
+      proto.arc = function (x, y, ...args) {
+        window.dots.set(x + "," + y, [x, y]);
+        return arc.call(this, x, y, ...args);
+      };
+    });
     await page.goto("file://" + process.cwd() + "/.hover.html");
     const files = fs.readdirSync("examples/Orbit-Lineage").map((id) => ({
       id,
@@ -42,19 +54,19 @@ const { chromium } = require("playwright-core"),
       info: o.get(req.outline),
     });
     await page.waitForTimeout(260);
-    assert(await page.isVisible("#outlineCard"));
+    assert(await page.isVisible(".outlineCard"));
     assert(
       (await page.locator(".origin").first().getAttribute("title")).includes(
         "Overrides Shape.area()",
       ),
     );
-    assert(!(await page.innerText("#outlineCard")).includes("Overrides"));
-    assert.equal(await page.locator("#outlineCard .treeRow").count(), 6);
-    assert((await page.innerText("#outlineCard")).includes("Grandchild"));
+    assert(!(await page.innerText(".outlineCard")).includes("Overrides"));
+    assert.equal(await page.locator(".outlineCard .treeRow").count(), 6);
+    assert((await page.innerText(".outlineCard")).includes("Grandchild"));
     await page.screenshot({
       path: light ? "outline-light.png" : "outline-preview.png",
     });
-    const card = page.locator("#outlineCard");
+    const card = page.locator(".outlineCard");
     assert.equal(await page.getAttribute("body", "data-light"), String(light));
     const initialCard = await card.boundingBox();
     assert(
@@ -79,7 +91,7 @@ const { chromium } = require("playwright-core"),
     await page.keyboard.up("Space");
     await page.waitForFunction(
       () =>
-        getComputedStyle(document.querySelector("#outlineCard")).opacity ===
+        getComputedStyle(document.querySelector(".outlineCard")).opacity ===
         "1",
       null,
       { timeout: 1500 },
@@ -131,6 +143,38 @@ const { chromium } = require("playwright-core"),
     assert(await card.isVisible());
     await page.mouse.wheel(0, 50);
     await page.waitForTimeout(450);
+    const next = await page.evaluate(() =>
+      [...window.dots.values()].find(
+        ([x, y]) =>
+          Math.hypot(x - 410, y - 270) > 30 &&
+          document.elementFromPoint(x, y)?.tagName === "CANVAS",
+      ),
+    );
+    assert(next, "Expected a visible second node");
+    await page.mouse.move(...next);
+    await page.waitForTimeout(460);
+    const second = await page.evaluate(() => window.last);
+    assert(second.outline && second.outline !== req.outline);
+    await page.evaluate((m) => window.postMessage(m, "*"), {
+      ...second,
+      info: o.get(second.outline),
+    });
+    await page
+      .getByLabel("Pin outline", { exact: true })
+      .click({ timeout: 2000 });
+    const pinned = page.locator(".outlineCard.pinned");
+    assert.equal(await pinned.count(), 2);
+    await page.keyboard.down("Space");
+    assert.deepEqual(
+      await pinned.evaluateAll((cards) =>
+        cards.map((el) => getComputedStyle(el).opacity),
+      ),
+      ["0", "0"],
+    );
+    await page.keyboard.up("Space");
+    await pinned.last().locator(".dismiss").click({ timeout: 2000 });
+    assert.equal(await pinned.count(), 1);
+    assert((await pinned.innerText()).includes("Circle.h"));
     await page.getByLabel("Unpin outline").click();
     assert.equal(
       await card.locator(".pin").getAttribute("aria-pressed"),
@@ -237,7 +281,7 @@ const { chromium } = require("playwright-core"),
       info: o.get(compact.outline),
     });
     await page.waitForTimeout(220);
-    const rect = await page.locator("#outlineCard").boundingBox();
+    const rect = await page.locator(".outlineCard").boundingBox();
     assert(
       rect &&
         rect.x >= 0 &&
@@ -247,7 +291,7 @@ const { chromium } = require("playwright-core"),
     await page.locator(".inherited summary").click({ timeout: 1500 });
     assert((await page.innerText(".inherited")).includes("Shape.visible()"));
     await page.keyboard.press("Escape");
-    assert(await page.isHidden("#outlineCard"));
+    assert(await page.isHidden(".outlineCard"));
     assert.deepEqual(errors, []);
     console.log("Outline hover, parent jump and animation replay passed");
   } finally {

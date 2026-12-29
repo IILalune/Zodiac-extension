@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/images/zodiac-constellations.svg" width="100%" alt="Two constellations joined by a gold star">
+  <img src="./docs/images/zodiac-constellations.png" width="100%" alt="Two constellations joined by a gold star">
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
 <p align="center">Inspired by Obsidian. Link your notes and your code in VS Code.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-2.2.7.vsix">Download Zodiac 2.2.7</a></strong> ·
+  <strong><a href="https://github.com/IILalune/Zodiac-extension/raw/Projects/downloads/zodiac-0.1.0.vsix">Download Zodiac v0.1.0</a></strong> ·
   <a href="./manual.md">Manual</a> ·
   <a href="#supported-languages">Supported languages</a>
 </p>
@@ -44,9 +44,13 @@ The idea was to keep everything in one workspace. VS Code already handles your c
 
 And when you highlight the connections, they look a bit like constellations. Hence the name.
 
+![A constellation of files in Zodiac’s light theme](./docs/images/constellation.png)
+
 ![The 2026 note, its twelve months and their daily notes](./docs/images/calendar.png)
 
 ## How to get started
+
+Already using a preview build? Disable or uninstall `local-workbench.code-orbit` first. VS Code sees `LaLuneDoree.Zodiac` as a separate extension.
 
 1. Download the VSIX above. You’ll need VS Code 1.85 or newer.
 2. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux. Run **Extensions: Install from VSIX…** and select the file.
@@ -85,7 +89,7 @@ For the whole hierarchy, click **Open graph** beside **Family tree**. Here’s w
 
 ![Circle inherits from Shape, with Disk, Badge and Medal below it](./docs/images/inheritance.png)
 
-Try this with [Orbit Lineage](./examples/Orbit-Lineage). If the outline gets in the way, pin it and hold **Space**. The outline disappears while the connections stay highlighted.
+Try this with [Orbit Lineage](./examples/Orbit-Lineage). Click **Pin**, hover another file and pin that one too. Drag the titles to compare outlines side by side. Hold **Space** to see the connections behind them. **Esc** closes them all.
 
 ## Supported languages
 
@@ -118,15 +122,18 @@ Links can cross languages too. In [Orbit Lab](./examples/Orbit-Lab), a C++ file 
 
 ## Build from source
 
-Use Node.js 22 and npm in a POSIX shell. Run these commands from the repository root.
+With Node.js 22 and npm installed, run these commands from the project folder in a POSIX shell.
 
 ```sh
 npm ci
-npm test
 npm run pack
 ```
 
-The extension source is in [src](./src). The build writes `zodiac-2.2.7.vsix` at the repository root. The extension ID is still `local-workbench.code-orbit` so you can upgrade from Code Orbit.
+Install the resulting `zodiac-0.1.0.vsix` with **Extensions: Install from VSIX…** in VS Code.
+
+## Community
+
+[Get help](./SUPPORT.md) · [Contribute](./CONTRIBUTING.md) · [Code of conduct](./CODE_OF_CONDUCT.md) · [Security](./SECURITY.md)
 
 ## License
 
