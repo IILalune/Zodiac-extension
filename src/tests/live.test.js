@@ -29,7 +29,8 @@ const { chromium } = require("playwright-core"),
       markdown: true,
       reading: false,
       title: "Lunar journal",
-      content: "<h1>Lunar journal</h1>",
+      content:
+        '<h1>Lunar journal</h1><a href="#" data-ref="0" data-action="edit">Note</a><input type="checkbox" checked data-task="0"><input type="text"><iframe></iframe><mark style="color:red">Stars</mark>',
       version: 1,
       text,
       props: {},
@@ -74,6 +75,17 @@ const { chromium } = require("playwright-core"),
     );
     await page.click("#mode");
     assert(await page.isVisible("article"));
+    assert.equal(
+      await page
+        .locator(
+          "article [data-action],article iframe,article mark[style],article input[type=text]",
+        )
+        .count(),
+      0,
+    );
+    assert.equal(await page.locator("article a").getAttribute("data-ref"), "0");
+    assert(await page.locator('article input[data-task="0"]').isChecked());
+    assert.equal(await page.locator("article mark").textContent(), "Stars");
     await page.click("#mode");
     assert(await page.isVisible("#live"));
     await page.click("[data-action=edit]");

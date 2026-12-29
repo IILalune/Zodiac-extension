@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { liveEditor } from "./live";
 let live,
   markdown = false,
@@ -153,7 +154,62 @@ window.onmessage = ({ data: m }) => {
     live?.sync(last);
     resizeWriter();
     if (first) mode(!m.reading);
-    q("article").innerHTML = m.content;
+    // Only the reader's own controls can dispatch data-action commands.
+    const article = DOMPurify.sanitize(m.content, {
+      RETURN_DOM_FRAGMENT: true,
+      ALLOWED_TAGS: [
+        "p",
+        "br",
+        "hr",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "strong",
+        "em",
+        "s",
+        "mark",
+        "blockquote",
+        "pre",
+        "code",
+        "ol",
+        "ul",
+        "li",
+        "input",
+        "a",
+        "img",
+        "section",
+        "table",
+        "thead",
+        "tbody",
+        "tr",
+        "th",
+        "td",
+      ],
+      ALLOWED_ATTR: [
+        "href",
+        "src",
+        "alt",
+        "title",
+        "width",
+        "class",
+        "start",
+        "checked",
+        "type",
+        "data-ref",
+        "data-task",
+        "aria-label",
+      ],
+      ALLOW_DATA_ATTR: false,
+      ALLOW_ARIA_ATTR: false,
+    });
+    for (const input of article.querySelectorAll("input")) {
+      if (input.type !== "checkbox" || !/^\d+$/.test(input.dataset.task))
+        input.remove();
+    }
+    q("article").replaceChildren(article);
     q("#title").textContent = m.title;
     q("#fields").replaceChildren();
     if (first) {

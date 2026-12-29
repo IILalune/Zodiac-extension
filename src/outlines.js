@@ -142,9 +142,16 @@ function parse(f, lang) {
     let j = i + 2;
     while (j < tokens.length && j < i + 180 && !/^[{;}]$/.test(at(j))) j++;
     if (at(j) !== "{") continue;
-    const header = section(i + 2, j)
-      .replace(/<[^<>]*>/g, "")
-      .replace(/\([^)]*\)/g, "");
+    // Skip nested type arguments and constructor calls before splitting bases.
+    let header = "";
+    const closing = [];
+    for (let k = i + 2; k < j; k++) {
+      const t = at(k);
+      if (t === "(") closing.push(")");
+      else if (t === "<" && closing.at(-1) !== ")") closing.push(">");
+      else if (t === closing.at(-1)) closing.pop();
+      else if (!closing.length) header += section(k, k + 1);
+    }
     const names = header
       .split(/\b(?:extends|implements)\b|(?<!:):(?!:)/)
       .slice(1)

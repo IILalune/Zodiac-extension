@@ -67,3 +67,10 @@ assert.equal(
   20,
 );
 console.log("Vault and comment tests passed");
+
+const markup = "<p>Text</p><!-- #tag [[Note]] --><p>More</p><!-- [[Two]] -->";
+const extracted = annotations("doc.html", markup);
+for (const token of ["#tag", "[[Note]]", "[[Two]]"])
+  assert.equal(extracted.indexOf(token), markup.indexOf(token));
+assert.equal(extracted.trimEnd().endsWith("[[Two]]"), true);
+assert.equal(annotations("x.js", "// keep -->").trim(), "keep -->");

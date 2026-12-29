@@ -1,12 +1,10 @@
 const { outlines } = require("../outlines");
 const fs = require("node:fs"),
   assert = require("node:assert/strict");
-const files = fs
-  .readdirSync("examples/Orbit-Classes")
-  .map((id) => ({
-    id,
-    body: fs.readFileSync("examples/Orbit-Classes/" + id, "utf8"),
-  }));
+const files = fs.readdirSync("examples/Orbit-Classes").map((id) => ({
+  id,
+  body: fs.readFileSync("examples/Orbit-Classes/" + id, "utf8"),
+}));
 const demo = outlines(files, []);
 const circle = demo.get("Circle.cpp").classes[0];
 assert.deepEqual(
@@ -109,3 +107,12 @@ const ambiguous = outlines(
   [],
 );
 assert.equal(ambiguous.get("Bar.h").classes[0].methods[0].origin, undefined);
+
+const nested = parse(
+  "Child.h",
+  "class Child : public ns::Base<List<Pair<A, B>>>, private Other<X> {};",
+);
+assert.deepEqual(
+  nested.bases.map((b) => b.name),
+  ["Base", "Other"],
+);

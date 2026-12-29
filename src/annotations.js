@@ -42,7 +42,15 @@ function annotations(id, text) {
   for (const m of text.matchAll(re)) {
     if (/^["'`]/.test(m[0])) continue;
     const prefix = m[0].match(/^(?:<!--|\/\/|\/\*|--|#)/)?.[0].length || 0;
-    const clean = m[0].slice(prefix).replace(/(?:\*\/|-->)$/, "");
+    // Slice matching delimiters only. This is source text, never HTML.
+    const raw = m[0];
+    const suffix =
+      raw.startsWith("<!--") && raw.endsWith("-->")
+        ? 3
+        : raw.startsWith("/*") && raw.endsWith("*/")
+          ? 2
+          : 0;
+    const clean = raw.slice(prefix, raw.length - suffix);
     result += " ".repeat(m.index + prefix - end) + clean;
     end = m.index + prefix + clean.length;
   }
