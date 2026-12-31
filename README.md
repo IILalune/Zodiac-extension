@@ -50,11 +50,9 @@ And when you highlight the connections, they look a bit like constellations. Hen
 
 ## How to get started
 
-Already using a preview build? Disable or uninstall `local-workbench.code-orbit` first. VS Code sees `LaLuneDoree.Zodiac` as a separate extension.
-
-1. Download the VSIX above. You’ll need VS Code 1.85 or newer.
-2. Open the Command Palette with **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux. Run **Extensions: Install from VSIX…** and select the file.
-3. Open your project folder or Obsidian vault. Run **Zodiac: Open Graph** to open the graph in a tab alongside your file tabs.
+1. [Download Zodiac](https://github.com/IILalune/Zodiac-extension/releases/download/v0.1.0/zodiac-0.1.0.vsix). You’ll need VS Code 1.85 or newer.
+2. In VS Code, press **Cmd+Shift+P** on Mac or **Ctrl+Shift+P** on Windows and Linux. Run **Extensions: Install from VSIX…** and select `zodiac-0.1.0.vsix`.
+3. Open your project folder or Obsidian vault, then run **Zodiac: Open Graph** from the Command Palette.
 
 Already have a vault? Open the folder itself. There’s nothing to import. Both apps use the same Markdown files, so save your changes before editing the same note in the other app. Zodiac reads [some of your vault settings](./reference.md#working-alongside-obsidian). Obsidian community plugins still run in Obsidian.
 
